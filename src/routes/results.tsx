@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, FileText, FlaskConical, Landmark, ScrollText, ShieldCheck } from "lucide-react";
+import { AlertTriangle, BookmarkCheck, CheckCircle2, FileText, FlaskConical, Landmark, ScrollText, ShieldCheck } from "lucide-react";
+import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { RequirementCard } from "@/components/RequirementCard";
-import { loadResult } from "@/lib/compliance/store";
-import type { Category } from "@/lib/compliance/types";
+import { matchingSignals } from "@/lib/compliance/engine";
+import { loadResult, saveToLibrary } from "@/lib/compliance/store";
+import { DISCLAIMER, type Category } from "@/lib/compliance/types";
 
 export const Route = createFileRoute("/results")({
   head: () => ({
@@ -24,17 +26,11 @@ const categories: { name: Category; icon: typeof FileText }[] = [
   { name: "Approvals & Licences", icon: Landmark },
 ];
 
-const explanations = [
-  "Product category match",
-  "Material match",
-  "Intended-use match",
-  "Industry match",
-  "Location considered",
-  "Source-backed recommendation",
-];
 
 function ResultsPage() {
   const result = loadResult();
+  const [saved, setSaved] = useState(false);
+
 
   if (!result) {
     return (
@@ -57,6 +53,7 @@ function ResultsPage() {
   }
 
   const { assessment, requirements } = result;
+  const signals = matchingSignals(assessment);
 
   return (
     <div className="min-h-screen">
@@ -78,16 +75,51 @@ function ResultsPage() {
               ))}
             </div>
           </div>
-          <Link
-            to="/summary"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02] hover:bg-primary/90"
-          >
-            <ScrollText className="size-4" />
-            Generate Compliance Summary
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={() => {
+                saveToLibrary(result);
+                setSaved(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            >
+              <BookmarkCheck className="size-4" />
+              {saved ? "Saved" : "Save Result"}
+            </button>
+            <Link
+              to="/summary"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02] hover:bg-primary/90"
+            >
+              <ScrollText className="size-4" />
+              Generate Compliance Summary
+            </Link>
+          </div>
         </div>
 
+        {result.summary && (
+          <p className="fade-up mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            {result.summary}
+          </p>
+        )}
+
+        {result.warnings.length > 0 && (
+          <div className="fade-up mt-6 rounded-xl border border-border bg-warning/40 p-4">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="size-4 text-warning-foreground" />
+              <h2 className="text-sm font-semibold text-warning-foreground">Points to check</h2>
+            </div>
+            <ul className="mt-2 space-y-1.5 pl-6">
+              {result.warnings.map((w) => (
+                <li key={w} className="list-disc text-xs leading-relaxed text-warning-foreground">
+                  {w}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="mt-10 space-y-12">
+
           {categories.map((cat, ci) => {
             const items = requirements.filter((r) => r.category === cat.name);
             return (
@@ -101,11 +133,18 @@ function ResultsPage() {
                     {items.length}
                   </span>
                 </div>
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {items.map((r) => (
-                    <RequirementCard key={r.id} requirement={r} />
-                  ))}
-                </div>
+                {items.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-border px-4 py-5 text-sm text-muted-foreground">
+                    No {cat.name.toLowerCase()} requirements were identified for this product. Verify
+                    with the relevant authority before concluding none apply.
+                  </p>
+                ) : (
+                  <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    {items.map((r) => (
+                      <RequirementCard key={r.id} requirement={r} />
+                    ))}
+                  </div>
+                )}
               </section>
             );
           })}
@@ -114,7 +153,7 @@ function ResultsPage() {
         <section className="card-shadow fade-up mt-14 rounded-2xl border border-border bg-card p-6 sm:p-8">
           <h2 className="text-lg font-semibold text-foreground">Why these results?</h2>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {explanations.map((e) => (
+            {signals.map((e) => (
               <li key={e} className="flex items-center gap-2.5 text-sm text-foreground">
                 <CheckCircle2 className="size-4 shrink-0 text-success-foreground" />
                 {e}
@@ -122,9 +161,9 @@ function ResultsPage() {
             ))}
           </ul>
           <p className="mt-6 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-            AI-generated guidance. Verify critical requirements with the relevant authority before
-            making compliance decisions.
+            {DISCLAIMER}
           </p>
+
         </section>
       </main>
     </div>

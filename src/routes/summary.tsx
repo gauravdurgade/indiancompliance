@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowRight, Download, ExternalLink } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { loadResult } from "@/lib/compliance/store";
+import { DISCLAIMER } from "@/lib/compliance/types";
 
 export const Route = createFileRoute("/summary")({
   head: () => ({
@@ -37,7 +38,12 @@ function SummaryPage() {
 
   const { assessment, requirements, nextSteps } = result;
   const byCategory = (c: string) => requirements.filter((r) => r.category === c);
-  const sources = [...new Map(requirements.map((r) => [r.authority, r.sourceUrl])).entries()];
+  const sources = [
+    ...new Map(
+      requirements.filter((r) => r.sourceUrl).map((r) => [r.authority, r.sourceUrl] as const),
+    ).entries(),
+  ];
+
 
   const details: [string, string][] = [
     ["Product", assessment.product],
@@ -89,21 +95,40 @@ function SummaryPage() {
             ))}
           </div>
 
-          {sections.map((s) => (
-            <div key={s.title} className="border-t border-border px-6 py-5 sm:px-8">
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-primary">
-                {s.title}
-              </h3>
-              <ul className="mt-3 space-y-2">
-                {byCategory(s.category).map((r) => (
-                  <li key={r.id} className="flex items-start justify-between gap-4 text-sm">
-                    <span className="text-foreground">{r.name}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">{r.authority}</span>
-                  </li>
-                ))}
-              </ul>
+          {result.summary && (
+            <div className="border-t border-border px-6 py-5 sm:px-8">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-primary">Overview</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{result.summary}</p>
             </div>
-          ))}
+          )}
+
+          {sections.map((s) => {
+            const items = byCategory(s.category);
+            return (
+              <div key={s.title} className="border-t border-border px-6 py-5 sm:px-8">
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-primary">
+                  {s.title}
+                </h3>
+                <ul className="mt-3 space-y-2">
+                  {items.length === 0 ? (
+                    <li className="text-sm text-muted-foreground">
+                      None identified — verify with the relevant authority.
+                    </li>
+                  ) : (
+                    items.map((r) => (
+                      <li key={r.id} className="flex items-start justify-between gap-4 text-sm">
+                        <span className="text-foreground">
+                          {r.name}
+                          <span className="ml-2 text-xs text-muted-foreground">({r.status})</span>
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">{r.authority}</span>
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </div>
+            );
+          })}
 
           <div className="border-t border-border px-6 py-5 sm:px-8">
             <h3 className="text-sm font-semibold uppercase tracking-wide text-primary">
@@ -124,28 +149,32 @@ function SummaryPage() {
           <div className="border-t border-border px-6 py-5 sm:px-8">
             <h3 className="text-sm font-semibold uppercase tracking-wide text-primary">Sources</h3>
             <ul className="mt-3 space-y-1.5">
-              {sources.map(([authority, url]) => (
-                <li key={authority}>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
-                  >
-                    {authority}
-                    <ExternalLink className="size-3" />
-                  </a>
+              {sources.length === 0 ? (
+                <li className="text-sm text-muted-foreground">
+                  No official source links could be confirmed. Check the authority websites directly.
                 </li>
-              ))}
+              ) : (
+                sources.map(([authority, url]) => (
+                  <li key={authority}>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+                    >
+                      {authority}
+                      <ExternalLink className="size-3" />
+                    </a>
+                  </li>
+                ))
+              )}
             </ul>
           </div>
 
           <div className="flex items-start gap-3 border-t border-border bg-warning/50 px-6 py-4 sm:px-8 rounded-b-2xl">
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-foreground" />
-            <p className="text-xs leading-relaxed text-warning-foreground">
-              AI-generated guidance. Verify critical requirements with the relevant authority before
-              making compliance decisions.
-            </p>
+            <p className="text-xs leading-relaxed text-warning-foreground">{DISCLAIMER}</p>
+
           </div>
         </div>
 
