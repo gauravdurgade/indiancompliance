@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowRight, Download, ExternalLink, Printer } from "lucide-react";
+import { AlertTriangle, ArrowRight, Download, ExternalLink } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { loadResult } from "@/lib/compliance/store";
 
