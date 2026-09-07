@@ -60,7 +60,7 @@ function SummaryPage() {
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-surface">
       <AppHeader />
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <div className="fade-up flex flex-wrap items-center justify-between gap-4">
@@ -69,7 +69,7 @@ function SummaryPage() {
           </h1>
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+            className="no-print inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
           >
             <Download className="size-4" />
             Download Report
@@ -171,14 +171,14 @@ function SummaryPage() {
             </ul>
           </div>
 
-          <div className="flex items-start gap-3 border-t border-border bg-warning/50 px-6 py-4 sm:px-8 rounded-b-2xl">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-foreground" />
-            <p className="text-xs leading-relaxed text-warning-foreground">{DISCLAIMER}</p>
+          <div className="flex items-start gap-3 border-t border-border bg-gold/12 px-6 py-4 sm:px-8 rounded-b-2xl">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-gold-foreground" />
+            <p className="text-xs leading-relaxed text-gold-foreground">{DISCLAIMER}</p>
 
           </div>
         </div>
 
-        <div className="mt-8 flex justify-between">
+        <div className="no-print mt-8 flex justify-between">
           <Link
             to="/results"
             className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground hover:bg-accent"

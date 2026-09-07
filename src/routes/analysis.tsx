@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { AlertTriangle, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, MapPin, Package, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { analyzeCompliance } from "@/lib/compliance/engine";
@@ -10,9 +10,11 @@ export const Route = createFileRoute("/analysis")({
   head: () => ({
     meta: [
       { title: "AI Analysis — Compliance Navigator" },
-      { name: "description", content: "Analyzing your product against Indian standards and compliance requirements." },
+      { name: "description", content: "Analysing your product against Indian standards and compliance requirements." },
       { property: "og:title", content: "AI Analysis — Compliance Navigator" },
-      { property: "og:description", content: "Analyzing your product against Indian standards and compliance requirements." },
+      { property: "og:description", content: "Analysing your product against Indian standards and compliance requirements." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AnalysisPage,
@@ -21,12 +23,12 @@ export const Route = createFileRoute("/analysis")({
 function buildSteps(a: Assessment): string[] {
   return [
     `Product information received — ${a.product}`,
-    `Product attributes extracted — ${a.businessType}, ${a.industry}`,
+    `Business profile assessed — ${a.businessType}, ${a.industry}`,
     `Material and intended use identified — ${a.material}, ${a.intendedUse}`,
     `Location requirements considered — ${a.city}, ${a.state}`,
-    "Relevant standards searched",
+    "Relevant Indian standards searched",
     "Requirements ranked by relevance",
-    "Compliance recommendations generated",
+    "Compliance roadmap generated",
   ];
 }
 
@@ -66,28 +68,30 @@ function AnalysisPage() {
   }, [run]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-surface">
       <AppHeader />
-      <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-xl flex-col items-center justify-center px-4 py-10">
-        <div className="card-shadow w-full rounded-2xl border border-border bg-card p-8 sm:p-10">
+      <main className="mx-auto flex min-h-[calc(100vh-68px)] max-w-xl flex-col items-center justify-center px-4 py-12">
+        <div className="card-shadow-lg fade-up w-full rounded-2xl border border-border bg-card p-7 sm:p-9">
           {error ? (
             <>
               <div className="flex items-center gap-3">
-                <AlertTriangle className="size-6 text-warning-foreground" />
-                <h1 className="text-xl font-semibold text-foreground">Analysis could not complete</h1>
+                <span className="flex size-10 items-center justify-center rounded-xl bg-warning">
+                  <AlertTriangle className="size-5 text-warning-foreground" />
+                </span>
+                <h1 className="text-lg font-semibold text-foreground">Analysis could not complete</h1>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{error}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <button
                   onClick={() => void run()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   <RotateCcw className="size-4" />
                   Retry
                 </button>
                 <button
                   onClick={() => void navigate({ to: "/assessment" })}
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground hover:bg-accent"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-accent"
                 >
                   Edit Assessment
                 </button>
@@ -95,11 +99,26 @@ function AnalysisPage() {
             </>
           ) : (
             <>
-              <div className="flex items-center gap-3">
-                <Loader2 className="size-6 animate-spin text-primary" />
-                <h1 className="text-xl font-semibold text-foreground">Analyzing your requirements...</h1>
+              <div className="flex items-start gap-3">
+                <Loader2 className="mt-0.5 size-5 animate-spin text-primary" />
+                <div>
+                  <h1 className="text-lg font-semibold text-foreground">
+                    Analysing Your Compliance Profile
+                  </h1>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Package className="size-3.5" />
+                      {assessment.product}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="size-3.5" />
+                      {assessment.city}, {assessment.state}
+                    </span>
+                  </div>
+                </div>
               </div>
-              <ul className="mt-8 space-y-4">
+
+              <ul className="mt-8 space-y-3.5">
                 {steps.map((step, i) => {
                   const complete = i < done;
                   const active = i === done;
@@ -115,7 +134,7 @@ function AnalysisPage() {
                       }`}
                     >
                       <CheckCircle2
-                        className={`size-5 shrink-0 transition-colors ${
+                        className={`size-4.5 shrink-0 transition-colors ${
                           complete ? "text-success-foreground" : "text-muted-foreground/30"
                         }`}
                       />
@@ -124,12 +143,16 @@ function AnalysisPage() {
                   );
                 })}
               </ul>
+
               <div className="mt-8 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
                   className="h-full rounded-full bg-primary transition-all duration-500 ease-out"
                   style={{ width: `${(done / steps.length) * 100}%` }}
                 />
               </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                This usually takes a few seconds. Please keep this page open.
+              </p>
             </>
           )}
         </div>
