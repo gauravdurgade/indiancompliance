@@ -3,10 +3,10 @@ import type { Status } from "@/lib/compliance/types";
 import { cn } from "@/lib/utils";
 
 const styles: Record<Status, string> = {
-  Applicable: "bg-success text-success-foreground",
-  "Potentially Applicable": "bg-warning text-warning-foreground",
-  "Needs Verification": "bg-warning text-warning-foreground",
-  "Not Applicable": "bg-neutral-status text-neutral-status-foreground",
+  Applicable: "bg-success text-success-foreground border-success-foreground/20",
+  "Potentially Applicable": "bg-warning text-warning-foreground border-warning-foreground/20",
+  "Needs Verification": "bg-info text-info-foreground border-info-foreground/20",
+  "Not Applicable": "bg-neutral-status text-neutral-status-foreground border-border",
 };
 
 const icons: Record<Status, typeof CheckCircle2> = {
@@ -21,7 +21,7 @@ export function StatusBadge({ status, className }: { status: Status; className?:
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold leading-none",
         styles[status],
         className,
       )}
@@ -31,3 +31,10 @@ export function StatusBadge({ status, className }: { status: Status; className?:
     </span>
   );
 }
+
+export const statusDotClass: Record<Status, string> = {
+  Applicable: "bg-success-foreground",
+  "Potentially Applicable": "bg-warning-foreground",
+  "Needs Verification": "bg-info-foreground",
+  "Not Applicable": "bg-neutral-status-foreground",
+};
