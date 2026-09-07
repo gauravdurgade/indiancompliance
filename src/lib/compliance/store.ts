@@ -68,3 +68,9 @@ export function openSavedResult(id: string): boolean {
   saveResult(entry.result);
   return true;
 }
+
+export function deleteSavedResult(id: string) {
+  if (typeof window === "undefined") return;
+  const next = listSavedResults().filter((s) => s.id !== id);
+  localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+}
