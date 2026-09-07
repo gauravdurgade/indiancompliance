@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalysisRouteImport } from './routes/analysis'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as ResultsRouteImport } from './routes/results'
+import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SummaryRouteImport } from './routes/summary'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const ResultsRoute = ResultsRouteImport.update({
   path: '/results',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SummaryRoute = SummaryRouteImport.update({
   id: '/summary',
   path: '/summary',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/analysis': typeof AnalysisRoute
   '/assessment': typeof AssessmentRoute
   '/results': typeof ResultsRoute
+  '/saved': typeof SavedRoute
   '/summary': typeof SummaryRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/analysis': typeof AnalysisRoute
   '/assessment': typeof AssessmentRoute
   '/results': typeof ResultsRoute
+  '/saved': typeof SavedRoute
   '/summary': typeof SummaryRoute
 }
 export interface FileRoutesById {
@@ -61,14 +69,23 @@ export interface FileRoutesById {
   '/analysis': typeof AnalysisRoute
   '/assessment': typeof AssessmentRoute
   '/results': typeof ResultsRoute
+  '/saved': typeof SavedRoute
   '/summary': typeof SummaryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/analysis' | '/assessment' | '/results' | '/summary'
+  fullPaths:
+    '/' | '/analysis' | '/assessment' | '/results' | '/saved' | '/summary'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/analysis' | '/assessment' | '/results' | '/summary'
-  id: '__root__' | '/' | '/analysis' | '/assessment' | '/results' | '/summary'
+  to: '/' | '/analysis' | '/assessment' | '/results' | '/saved' | '/summary'
+  id:
+    | '__root__'
+    | '/'
+    | '/analysis'
+    | '/assessment'
+    | '/results'
+    | '/saved'
+    | '/summary'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,6 +93,7 @@ export interface RootRouteChildren {
   AnalysisRoute: typeof AnalysisRoute
   AssessmentRoute: typeof AssessmentRoute
   ResultsRoute: typeof ResultsRoute
+  SavedRoute: typeof SavedRoute
   SummaryRoute: typeof SummaryRoute
 }
 
@@ -109,6 +127,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResultsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/summary': {
       id: '/summary'
       path: '/summary'
@@ -124,6 +149,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnalysisRoute: AnalysisRoute,
   AssessmentRoute: AssessmentRoute,
   ResultsRoute: ResultsRoute,
+  SavedRoute: SavedRoute,
   SummaryRoute: SummaryRoute,
 }
 export const routeTree = rootRouteImport
