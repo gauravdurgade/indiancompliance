@@ -132,6 +132,14 @@ export function adaptModelOutput(raw: string, assessment: Assessment): AnalysisR
       const confidence = ((["High", "Medium", "Low"] as Confidence[]).find(
         (c) => c === r.confidence,
       ) ?? "Medium") as Confidence;
+      const rawMin = toAmount(r.estimatedCostMin);
+      const rawMax = toAmount(r.estimatedCostMax);
+      const min = status === "Not Applicable" ? null : rawMin;
+      const max = status === "Not Applicable" ? null : (rawMax ?? rawMin);
+      const costConf = ((["High", "Medium", "Low"] as Confidence[]).find(
+        (c) => c === r.costConfidence,
+      ) ?? "Low") as Confidence;
+      const basis = (COST_BASES.find((b) => b === r.costBasis) ?? "Market Estimate") as CostBasis;
       return {
         id: slug(r.name, i),
         category,
