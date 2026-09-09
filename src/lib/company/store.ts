@@ -286,3 +286,20 @@ export function seedDemoWorkspace(): Workspace {
   write(w);
   return w;
 }
+
+/* ---------------- Product link for the analyzer flow ---------------- */
+
+const LINK_KEY = "cn.linkedProduct";
+
+export function setLinkedProduct(id: string) {
+  if (typeof window !== "undefined") sessionStorage.setItem(LINK_KEY, id);
+}
+
+export function getLinkedProduct(): string | null {
+  if (typeof window === "undefined") return null;
+  return sessionStorage.getItem(LINK_KEY);
+}
+
+export function clearLinkedProduct() {
+  if (typeof window !== "undefined") sessionStorage.removeItem(LINK_KEY);
+}
