@@ -1,6 +1,31 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { AnalysisResult, Assessment, Category, Confidence, Requirement, Status } from "./types";
+import type {
+  AnalysisResult,
+  Assessment,
+  Category,
+  Confidence,
+  CostBasis,
+  Requirement,
+  Status,
+} from "./types";
+
+const COST_BASES: CostBasis[] = [
+  "Official Fee",
+  "Published Fee",
+  "Estimated Testing Cost",
+  "Market Estimate",
+  "Needs Verification",
+];
+
+function toAmount(v: unknown): number | null {
+  if (typeof v === "number" && Number.isFinite(v) && v > 0) return Math.round(v);
+  if (typeof v === "string") {
+    const n = Number(v.replace(/[^0-9.]/g, ""));
+    if (Number.isFinite(n) && n > 0) return Math.round(n);
+  }
+  return null;
+}
 
 const AssessmentSchema = z.object({
   businessType: z.string().min(1),
