@@ -81,7 +81,7 @@ export function DashboardLayout({
           </div>
         ) : (
           <Link
-            to="/company/new"
+            to="/company"
             onClick={() => setOpen(false)}
             className="block rounded-lg bg-white/10 px-3 py-2.5 text-center text-sm font-semibold transition-colors hover:bg-white/15"
           >
