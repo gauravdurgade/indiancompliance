@@ -12,7 +12,10 @@ export function useWorkspace(): { workspace: Workspace; hydrated: boolean; refre
   useEffect(() => {
     refresh();
     setHydrated(true);
-    return subscribeWorkspace(refresh);
+    const unsub = subscribeWorkspace(refresh);
+    return () => {
+      unsub();
+    };
   }, [refresh]);
 
   return { workspace, hydrated, refresh };
