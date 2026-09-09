@@ -27,6 +27,13 @@ export type Category =
   | "Certification"
   | "Approvals & Licences";
 
+export type CostBasis =
+  | "Official Fee"
+  | "Published Fee"
+  | "Estimated Testing Cost"
+  | "Market Estimate"
+  | "Needs Verification";
+
 export type Requirement = {
   id: string;
   category: Category;
@@ -41,7 +48,39 @@ export type Requirement = {
   nextAction: string;
   /** Relevance indicator — never a statement of legal certainty. */
   confidence: Confidence;
+  /** Indicative cost range. Null when the model could not estimate responsibly. */
+  estimatedCostMin?: number | null;
+  estimatedCostMax?: number | null;
+  costCurrency?: string;
+  costConfidence?: Confidence;
+  costBasis?: CostBasis;
 };
+
+export const COST_DISCLAIMER =
+  "Estimates are indicative and should be verified with the relevant authority or laboratory before making financial decisions.";
+
+export function formatINR(n: number): string {
+  return `₹${new Intl.NumberFormat("en-IN").format(Math.round(n))}`;
+}
+
+export function costRange(r: Requirement): string | null {
+  const min = r.estimatedCostMin;
+  const max = r.estimatedCostMax;
+  if (typeof min !== "number" || typeof max !== "number" || min <= 0 || max <= 0) return null;
+  return min === max ? formatINR(min) : `${formatINR(min)} – ${formatINR(max)}`;
+}
+
+export function totalCost(requirements: Requirement[]): { min: number; max: number } {
+  return requirements.reduce(
+    (acc, r) => {
+      if (r.status === "Not Applicable") return acc;
+      const min = typeof r.estimatedCostMin === "number" ? r.estimatedCostMin : 0;
+      const max = typeof r.estimatedCostMax === "number" ? r.estimatedCostMax : 0;
+      return { min: acc.min + Math.max(0, min), max: acc.max + Math.max(0, max) };
+    },
+    { min: 0, max: 0 },
+  );
+}
 
 export type AnalysisResult = {
   assessment: Assessment;

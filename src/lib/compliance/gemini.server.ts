@@ -66,7 +66,12 @@ Respond with STRICT JSON only (no markdown fences), matching exactly:
       "authority": string,
       "source": string,
       "nextAction": string,
-      "confidence": "High" | "Medium" | "Low"
+      "confidence": "High" | "Medium" | "Low",
+      "estimatedCostMin": number | null,
+      "estimatedCostMax": number | null,
+      "costCurrency": "INR",
+      "costConfidence": "High" | "Medium" | "Low",
+      "costBasis": "Official Fee" | "Published Fee" | "Estimated Testing Cost" | "Market Estimate" | "Needs Verification"
     }
   ],
   "warnings": string[],
