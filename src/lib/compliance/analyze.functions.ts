@@ -1,6 +1,31 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { AnalysisResult, Assessment, Category, Confidence, Requirement, Status } from "./types";
+import type {
+  AnalysisResult,
+  Assessment,
+  Category,
+  Confidence,
+  CostBasis,
+  Requirement,
+  Status,
+} from "./types";
+
+const COST_BASES: CostBasis[] = [
+  "Official Fee",
+  "Published Fee",
+  "Estimated Testing Cost",
+  "Market Estimate",
+  "Needs Verification",
+];
+
+function toAmount(v: unknown): number | null {
+  if (typeof v === "number" && Number.isFinite(v) && v > 0) return Math.round(v);
+  if (typeof v === "string") {
+    const n = Number(v.replace(/[^0-9.]/g, ""));
+    if (Number.isFinite(n) && n > 0) return Math.round(n);
+  }
+  return null;
+}
 
 const AssessmentSchema = z.object({
   businessType: z.string().min(1),
@@ -43,6 +68,11 @@ const ModelSchema = z.object({
         source: z.string().optional(),
         nextAction: z.string().optional(),
         confidence: z.string().optional(),
+        estimatedCostMin: z.union([z.number(), z.string(), z.null()]).optional(),
+        estimatedCostMax: z.union([z.number(), z.string(), z.null()]).optional(),
+        costCurrency: z.string().optional(),
+        costConfidence: z.string().optional(),
+        costBasis: z.string().optional(),
       }),
     )
     .default([]),
@@ -102,6 +132,14 @@ export function adaptModelOutput(raw: string, assessment: Assessment): AnalysisR
       const confidence = ((["High", "Medium", "Low"] as Confidence[]).find(
         (c) => c === r.confidence,
       ) ?? "Medium") as Confidence;
+      const rawMin = toAmount(r.estimatedCostMin);
+      const rawMax = toAmount(r.estimatedCostMax);
+      const min = status === "Not Applicable" ? null : rawMin;
+      const max = status === "Not Applicable" ? null : (rawMax ?? rawMin);
+      const costConf = ((["High", "Medium", "Low"] as Confidence[]).find(
+        (c) => c === r.costConfidence,
+      ) ?? "Low") as Confidence;
+      const basis = (COST_BASES.find((b) => b === r.costBasis) ?? "Market Estimate") as CostBasis;
       return {
         id: slug(r.name, i),
         category,
@@ -113,6 +151,11 @@ export function adaptModelOutput(raw: string, assessment: Assessment): AnalysisR
         sourceUrl: source,
         nextAction: r.nextAction?.trim() || "Verify applicability with the relevant authority.",
         confidence,
+        estimatedCostMin: min,
+        estimatedCostMax: max,
+        costCurrency: "INR",
+        costConfidence: costConf,
+        costBasis: min === null ? "Needs Verification" : basis,
       };
     })
     .sort((a, b) => RANK[a.status] - RANK[b.status] || CONF_RANK[a.confidence] - CONF_RANK[b.confidence]);

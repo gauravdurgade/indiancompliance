@@ -5,8 +5,10 @@ import { CompassMark, Wordmark } from "./Logo";
 
 const navItems = [
   { to: "/", label: "Home" },
-  { to: "/assessment", label: "New Assessment" },
-  { to: "/saved", label: "Saved Assessments" },
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/products", label: "My Products" },
+  { to: "/assessment", label: "Analyze Product" },
+  { to: "/tracker", label: "Tracker" },
 ] as const;
 
 export function AppHeader() {

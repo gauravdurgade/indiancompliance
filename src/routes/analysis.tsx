@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, Loader2, MapPin, Package, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { attachAnalysis, clearLinkedProduct, getLinkedProduct } from "@/lib/company/store";
 import { analyzeCompliance } from "@/lib/compliance/engine";
 import { loadAssessment, saveResult } from "@/lib/compliance/store";
 import type { Assessment } from "@/lib/compliance/types";
@@ -53,7 +54,19 @@ function AnalysisPage() {
       const result = await analyzeCompliance(assessment);
       saveResult(result);
       setDone(steps.length);
-      timers.current.push(setTimeout(() => void navigate({ to: "/results" }), 400));
+      const linked = getLinkedProduct();
+      if (linked) {
+        attachAnalysis(linked, result);
+        clearLinkedProduct();
+        timers.current.push(
+          setTimeout(
+            () => void navigate({ to: "/products/$productId", params: { productId: linked } }),
+            400,
+          ),
+        );
+      } else {
+        timers.current.push(setTimeout(() => void navigate({ to: "/results" }), 400));
+      }
     } catch (err) {
       timers.current.forEach(clearTimeout);
       setError(err instanceof Error ? err.message : "Unable to generate recommendations right now. Please retry.");
