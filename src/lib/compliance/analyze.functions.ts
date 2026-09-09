@@ -143,6 +143,11 @@ export function adaptModelOutput(raw: string, assessment: Assessment): AnalysisR
         sourceUrl: source,
         nextAction: r.nextAction?.trim() || "Verify applicability with the relevant authority.",
         confidence,
+        estimatedCostMin: min,
+        estimatedCostMax: max,
+        costCurrency: "INR",
+        costConfidence: costConf,
+        costBasis: min === null ? "Needs Verification" : basis,
       };
     })
     .sort((a, b) => RANK[a.status] - RANK[b.status] || CONF_RANK[a.confidence] - CONF_RANK[b.confidence]);
