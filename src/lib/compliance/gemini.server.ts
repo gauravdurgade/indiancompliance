@@ -53,6 +53,13 @@ CRITICAL ACCURACY RULES:
 - Distinguish source-backed facts from AI interpretation in "whyItMatches".
 - Confidence is a RELEVANCE indicator, never legal certainty.
 
+COST RULES:
+- Give an INDICATIVE cost RANGE in Indian Rupees (plain numbers, no symbols or commas) for every requirement that is Applicable or Potentially Applicable.
+- estimatedCostMin/estimatedCostMax must be a realistic range, never a single exact figure presented as an official price.
+- costBasis must honestly reflect where the figure comes from. Use "Official Fee" or "Published Fee" ONLY when you are confident of a genuinely published authority fee; otherwise use "Estimated Testing Cost" or "Market Estimate".
+- If you cannot estimate responsibly, set estimatedCostMin and estimatedCostMax to null and costBasis to "Needs Verification".
+- costConfidence reflects confidence in the cost figure only.
+
 Respond with STRICT JSON only (no markdown fences), matching exactly:
 {
   "summary": string,
