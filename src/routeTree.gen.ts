@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalysisRouteImport } from './routes/analysis'
 import { Route as AssessmentRouteImport } from './routes/assessment'
+import { Route as CompanyRouteImport } from './routes/company'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ResultsRouteImport } from './routes/results'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SummaryRouteImport } from './routes/summary'
@@ -29,6 +31,16 @@ const AnalysisRoute = AnalysisRouteImport.update({
 const AssessmentRoute = AssessmentRouteImport.update({
   id: '/assessment',
   path: '/assessment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompanyRoute = CompanyRouteImport.update({
+  id: '/company',
+  path: '/company',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResultsRoute = ResultsRouteImport.update({
@@ -51,6 +63,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analysis': typeof AnalysisRoute
   '/assessment': typeof AssessmentRoute
+  '/company': typeof CompanyRoute
+  '/dashboard': typeof DashboardRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
   '/summary': typeof SummaryRoute
@@ -59,6 +73,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analysis': typeof AnalysisRoute
   '/assessment': typeof AssessmentRoute
+  '/company': typeof CompanyRoute
+  '/dashboard': typeof DashboardRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
   '/summary': typeof SummaryRoute
@@ -68,6 +84,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/analysis': typeof AnalysisRoute
   '/assessment': typeof AssessmentRoute
+  '/company': typeof CompanyRoute
+  '/dashboard': typeof DashboardRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
   '/summary': typeof SummaryRoute
@@ -75,14 +93,31 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/analysis' | '/assessment' | '/results' | '/saved' | '/summary'
+    | '/'
+    | '/analysis'
+    | '/assessment'
+    | '/company'
+    | '/dashboard'
+    | '/results'
+    | '/saved'
+    | '/summary'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/analysis' | '/assessment' | '/results' | '/saved' | '/summary'
+  to:
+    | '/'
+    | '/analysis'
+    | '/assessment'
+    | '/company'
+    | '/dashboard'
+    | '/results'
+    | '/saved'
+    | '/summary'
   id:
     | '__root__'
     | '/'
     | '/analysis'
     | '/assessment'
+    | '/company'
+    | '/dashboard'
     | '/results'
     | '/saved'
     | '/summary'
@@ -92,6 +127,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalysisRoute: typeof AnalysisRoute
   AssessmentRoute: typeof AssessmentRoute
+  CompanyRoute: typeof CompanyRoute
+  DashboardRoute: typeof DashboardRoute
   ResultsRoute: typeof ResultsRoute
   SavedRoute: typeof SavedRoute
   SummaryRoute: typeof SummaryRoute
@@ -118,6 +155,20 @@ declare module '@tanstack/react-router' {
       path: '/assessment'
       fullPath: '/assessment'
       preLoaderRoute: typeof AssessmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/company': {
+      id: '/company'
+      path: '/company'
+      fullPath: '/company'
+      preLoaderRoute: typeof CompanyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/results': {
@@ -148,6 +199,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalysisRoute: AnalysisRoute,
   AssessmentRoute: AssessmentRoute,
+  CompanyRoute: CompanyRoute,
+  DashboardRoute: DashboardRoute,
   ResultsRoute: ResultsRoute,
   SavedRoute: SavedRoute,
   SummaryRoute: SummaryRoute,
