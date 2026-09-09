@@ -43,6 +43,11 @@ const ModelSchema = z.object({
         source: z.string().optional(),
         nextAction: z.string().optional(),
         confidence: z.string().optional(),
+        estimatedCostMin: z.union([z.number(), z.string(), z.null()]).optional(),
+        estimatedCostMax: z.union([z.number(), z.string(), z.null()]).optional(),
+        costCurrency: z.string().optional(),
+        costConfidence: z.string().optional(),
+        costBasis: z.string().optional(),
       }),
     )
     .default([]),
