@@ -263,9 +263,9 @@ export function seedDemoWorkspace(): Workspace {
   const company: Company = {
     id: `c-demo`,
     name: "Bharat Industries (Sample)",
-    businessType: "Manufacturing",
-    industry: "Personal Protective Equipment",
-    companyStage: "Growth Stage",
+    businessTypes: ["Manufacturer", "Exporter", "Distributor"],
+    industries: ["Automotive", "Metals & Minerals", "Textiles & Apparel"],
+    companyStage: "Established",
     state: "Maharashtra",
     city: "Pune",
     website: "",
