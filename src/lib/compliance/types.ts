@@ -82,6 +82,43 @@ export function totalCost(requirements: Requirement[]): { min: number; max: numb
   );
 }
 
+export const CATEGORIES: Category[] = [
+  "Indian Standards",
+  "Testing & Safety",
+  "Certification",
+  "Approvals & Licences",
+];
+
+/** Indicative cost totals per requirement category. */
+export function costByCategory(
+  requirements: Requirement[],
+): { category: Category; count: number; min: number; max: number }[] {
+  return CATEGORIES.map((category) => {
+    const items = requirements.filter((r) => r.category === category);
+    const { min, max } = totalCost(items);
+    return { category, count: items.length, min, max };
+  });
+}
+
+/** A 0–100 readiness score derived from requirement statuses. */
+export function complianceScore(
+  requirements: Requirement[],
+  tracking?: Record<string, string>,
+): number {
+  const active = requirements.filter((r) => r.status !== "Not Applicable");
+  if (!active.length) return 0;
+  const weight = (r: Requirement) => {
+    const t = tracking?.[r.id];
+    if (t === "Completed") return 1;
+    if (t === "In Progress") return 0.5;
+    if (t === "Not Applicable") return 1;
+    if (t) return 0;
+    // No manual tracking yet — fall back to how confidently it was identified.
+    return r.status === "Needs Verification" ? 0.25 : 0;
+  };
+  return Math.round((active.reduce((a, r) => a + weight(r), 0) / active.length) * 100);
+}
+
 export type AnalysisResult = {
   assessment: Assessment;
   summary: string;
