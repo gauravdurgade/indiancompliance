@@ -306,3 +306,65 @@
 @utility ring-accent {
   box-shadow: 0 0 0 1px oklch(0.47 0.17 267 / 0.14);
 }
+
+@utility tricolor-bar {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-saffron) 0%,
+    var(--color-saffron) 33.33%,
+    var(--color-card) 33.33%,
+    var(--color-card) 66.66%,
+    var(--color-india-green) 66.66%,
+    var(--color-india-green) 100%
+  );
+}
+
+@utility tricolor-text {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-saffron),
+    var(--color-navy) 55%,
+    var(--color-india-green)
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+@utility india-mesh {
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(ellipse 55% 45% at 6% 0%, oklch(0.72 0.17 58 / 0.16), transparent 62%),
+    radial-gradient(ellipse 50% 45% at 96% 4%, oklch(0.52 0.13 155 / 0.16), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 50% 100%, oklch(0.47 0.17 267 / 0.1), transparent 70%);
+}
+
+@utility chakra-spin {
+  animation: chakra-spin 48s linear infinite;
+}
+
+@keyframes chakra-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility lift {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 2px oklch(0.24 0.06 262 / 0.06),
+      0 16px 34px -18px oklch(0.24 0.06 262 / 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .chakra-spin,
+  .pulse-soft {
+    animation: none !important;
+  }
+}
