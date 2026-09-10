@@ -53,8 +53,8 @@ export function ComplianceReport({
   footer,
 }: {
   result: AnalysisResult;
-  tracking?: Record<string, TrackStatus>;
-  onTrackChange?: (requirementId: string, status: TrackStatus) => void;
+  tracking?: Record<string, TrackStatus> | undefined;
+  onTrackChange?: ((requirementId: string, status: TrackStatus) => void) | undefined;
   headline: string;
   subline: string;
   actions?: ReactNode;
@@ -303,8 +303,8 @@ function CategoryPanel({
 }: {
   category: Category;
   result: AnalysisResult;
-  tracking?: Record<string, TrackStatus>;
-  onTrackChange?: (requirementId: string, status: TrackStatus) => void;
+  tracking?: Record<string, TrackStatus> | undefined;
+  onTrackChange?: ((requirementId: string, status: TrackStatus) => void) | undefined;
 }) {
   const items = result.requirements.filter((r) => r.category === category);
   const cost = totalCost(items);

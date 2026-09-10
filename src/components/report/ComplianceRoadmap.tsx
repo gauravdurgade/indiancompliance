@@ -54,7 +54,7 @@ export function ComplianceRoadmap({
   tracking,
 }: {
   requirements: Requirement[];
-  tracking?: Record<string, TrackStatus>;
+  tracking?: Record<string, TrackStatus> | undefined;
 }) {
   return (
     <section className="card-shadow rounded-2xl border border-border bg-card p-5 sm:p-6">
