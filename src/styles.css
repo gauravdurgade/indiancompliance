@@ -113,6 +113,13 @@
   --sidebar: oklch(0.21 0.05 264);
   --sidebar-foreground: oklch(0.97 0.01 260);
   --sidebar-muted: oklch(0.74 0.03 264);
+  --saffron: oklch(0.72 0.17 58);
+  --saffron-foreground: oklch(0.45 0.13 55);
+  --saffron-soft: oklch(0.96 0.04 70);
+  --india-green: oklch(0.52 0.13 155);
+  --india-green-foreground: oklch(0.42 0.12 156);
+  --india-green-soft: oklch(0.95 0.045 158);
+  --chakra: oklch(0.42 0.13 258);
 }
 
 .dark {
@@ -160,6 +167,13 @@
   --sidebar: oklch(0.17 0.045 264);
   --sidebar-foreground: oklch(0.97 0.01 260);
   --sidebar-muted: oklch(0.72 0.03 264);
+  --saffron: oklch(0.78 0.15 62);
+  --saffron-foreground: oklch(0.86 0.13 72);
+  --saffron-soft: oklch(0.33 0.06 62);
+  --india-green: oklch(0.68 0.14 156);
+  --india-green-foreground: oklch(0.84 0.12 158);
+  --india-green-soft: oklch(0.3 0.06 158);
+  --chakra: oklch(0.72 0.11 258);
 }
 
 @layer base {
