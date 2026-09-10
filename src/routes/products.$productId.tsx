@@ -1,11 +1,9 @@
 import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-router";
 import { ArrowLeft, Sparkles } from "lucide-react";
-import { CostPanel } from "@/components/dashboard/CostPanel";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { ProgressBar } from "@/components/dashboard/ProgressRing";
-import { RequirementRow } from "@/components/dashboard/RequirementRow";
-import { Roadmap } from "@/components/dashboard/Roadmap";
 import { HealthBadge } from "@/components/dashboard/TrackBadge";
+import { ComplianceReport } from "@/components/report/ComplianceReport";
 import { productMetrics, setLinkedProduct, setRequirementStatus } from "@/lib/company/store";
 import { productAssessment } from "@/lib/company/types";
 import { useWorkspace } from "@/lib/company/useWorkspace";
