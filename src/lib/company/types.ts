@@ -3,8 +3,13 @@ import type { AnalysisResult, Assessment } from "@/lib/compliance/types";
 export type Company = {
   id: string;
   name: string;
-  businessType: string;
-  industry: string;
+  /** Multiple business types (Manufacturer, Exporter, Distributor…). */
+  businessTypes: string[];
+  /** Multiple industries the company operates in. */
+  industries: string[];
+  /** Legacy single-value fields kept so older saved profiles still load. */
+  businessType?: string;
+  industry?: string;
   companyStage: string;
   state: string;
   city: string;
@@ -55,11 +60,32 @@ export type Workspace = {
 
 export const EMPTY_WORKSPACE: Workspace = { company: null, products: [] };
 
+/** Normalised list of business types, tolerating legacy single-value profiles. */
+export function businessTypesOf(c: Company | null | undefined): string[] {
+  if (!c) return [];
+  if (c.businessTypes?.length) return c.businessTypes;
+  return c.businessType ? [c.businessType] : [];
+}
+
+/** Normalised list of industries, tolerating legacy single-value profiles. */
+export function industriesOf(c: Company | null | undefined): string[] {
+  if (!c) return [];
+  if (c.industries?.length) return c.industries;
+  return c.industry ? [c.industry] : [];
+}
+
 /** Builds the analyzer input for a company product. */
 export function productAssessment(company: Company, product: Product): Assessment {
+  const types = businessTypesOf(company);
+  const inds = industriesOf(company);
+  // The product's own category is the strongest industry signal, so it leads
+  // the list while the company's industries provide business context.
+  const industrySignal = [product.category, ...inds.filter((i) => i !== product.category)]
+    .filter(Boolean)
+    .join(", ");
   return {
-    businessType: company.businessType,
-    industry: company.industry,
+    businessType: types.join(", ") || "Manufacturing",
+    industry: industrySignal || "General",
     product: product.name,
     material: product.material,
     quantity: product.quantity,
