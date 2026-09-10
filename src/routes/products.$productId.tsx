@@ -1,11 +1,9 @@
 import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-router";
 import { ArrowLeft, Sparkles } from "lucide-react";
-import { CostPanel } from "@/components/dashboard/CostPanel";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { ProgressBar } from "@/components/dashboard/ProgressRing";
-import { RequirementRow } from "@/components/dashboard/RequirementRow";
-import { Roadmap } from "@/components/dashboard/Roadmap";
 import { HealthBadge } from "@/components/dashboard/TrackBadge";
+import { ComplianceReport } from "@/components/report/ComplianceReport";
 import { productMetrics, setLinkedProduct, setRequirementStatus } from "@/lib/company/store";
 import { productAssessment } from "@/lib/company/types";
 import { useWorkspace } from "@/lib/company/useWorkspace";
@@ -100,22 +98,13 @@ function ProductDetailPage() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
-          <div className="space-y-3">
-            {analysis.requirements.map((r) => (
-              <RequirementRow
-                key={r.id}
-                requirement={r}
-                track={product.tracking?.[r.id] ?? "Pending"}
-                onTrackChange={(s) => setRequirementStatus(product.id, r.id, s)}
-              />
-            ))}
-          </div>
-          <div className="space-y-5">
-            <CostPanel requirements={analysis.requirements} />
-            <Roadmap requirements={analysis.requirements} tracking={product.tracking ?? {}} />
-          </div>
-        </div>
+        <ComplianceReport
+          result={analysis}
+          tracking={product.tracking ?? {}}
+          onTrackChange={(reqId, status) => setRequirementStatus(product.id, reqId, status)}
+          headline={product.name}
+          subline={`${product.category} · ${workspace.company?.name ?? "Your company"} · ${workspace.company?.city ?? ""}`}
+        />
       )}
     </DashboardLayout>
   );

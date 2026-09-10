@@ -1,9 +1,27 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Building2, MapPin, Save, Sparkles, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Check,
+  Factory,
+  MapPin,
+  Save,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useState } from "react";
+import { MultiSelect } from "@/components/ui-kit/MultiSelect";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { clearWorkspace, saveCompany, seedDemoWorkspace } from "@/lib/company/store";
-import { BUSINESS_TYPES, COMPANY_STAGES, INDUSTRIES } from "@/lib/company/types";
+import {
+  BUSINESS_TYPES,
+  COMPANY_STAGES,
+  INDIAN_STATES,
+  INDUSTRIES,
+  businessTypesOf,
+  industriesOf,
+} from "@/lib/company/types";
 import { useWorkspace } from "@/lib/company/useWorkspace";
 
 export const Route = createFileRoute("/company")({
@@ -28,12 +46,12 @@ export const Route = createFileRoute("/company")({
 });
 
 const inputClass =
-  "w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 hover:border-brand/40 focus:border-brand focus:ring-2 focus:ring-ring/25";
+  "w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 hover:border-brand/40 focus:border-brand focus:ring-2 focus:ring-ring/25";
 
 type Form = {
   name: string;
-  businessType: string;
-  industry: string;
+  businessTypes: string[];
+  industries: string[];
   companyStage: string;
   state: string;
   city: string;
@@ -43,8 +61,8 @@ type Form = {
 
 const EMPTY: Form = {
   name: "",
-  businessType: BUSINESS_TYPES[0]!,
-  industry: INDUSTRIES[0]!,
+  businessTypes: [],
+  industries: [],
   companyStage: COMPANY_STAGES[1]!,
   state: "",
   city: "",
@@ -52,19 +70,27 @@ const EMPTY: Form = {
   description: "",
 };
 
+const STEPS = [
+  { title: "Company details", blurb: "Who you are", icon: Building2 },
+  { title: "Business type", blurb: "How you operate", icon: Factory },
+  { title: "Industries", blurb: "What you make", icon: Sparkles },
+  { title: "Review", blurb: "Confirm & save", icon: Check },
+] as const;
+
 function CompanyPage() {
   const navigate = useNavigate();
   const { workspace, hydrated } = useWorkspace();
   const [form, setForm] = useState<Form>(EMPTY);
-  const [saved, setSaved] = useState(false);
+  const [step, setStep] = useState(0);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const c = workspace.company;
     if (c) {
       setForm({
         name: c.name,
-        businessType: c.businessType,
-        industry: c.industry,
+        businessTypes: businessTypesOf(c),
+        industries: industriesOf(c),
         companyStage: c.companyStage,
         state: c.state,
         city: c.city,
@@ -74,13 +100,35 @@ function CompanyPage() {
     }
   }, [workspace.company]);
 
-  const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set =
+    (k: keyof Form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const validate = (s: number): string | null => {
+    if (s === 0 && !form.name.trim()) return "Please enter your company name.";
+    if (s === 1 && form.businessTypes.length === 0) return "Select at least one business type.";
+    if (s === 2 && form.industries.length === 0) return "Select at least one industry.";
+    if (s === 2 && (!form.state.trim() || !form.city.trim())) return "State and city are required.";
+    return null;
+  };
+
+  const next = () => {
+    const err = validate(step);
+    setError(err);
+    if (!err) setStep((s) => Math.min(STEPS.length - 1, s + 1));
+  };
+
+  const save = () => {
+    for (let s = 0; s < 3; s += 1) {
+      const err = validate(s);
+      if (err) {
+        setError(err);
+        setStep(s);
+        return;
+      }
+    }
     saveCompany({ ...form, isDemo: false });
-    setSaved(true);
     void navigate({ to: "/dashboard" });
   };
 
@@ -89,7 +137,9 @@ function CompanyPage() {
   return (
     <DashboardLayout
       title="My Company"
-      subtitle={exists ? "Update your company compliance profile" : "Create your company compliance profile"}
+      subtitle={
+        exists ? "Update your company compliance profile" : "Set up your company compliance profile"
+      }
       actions={
         !exists && hydrated ? (
           <button
@@ -109,106 +159,241 @@ function CompanyPage() {
       <div className="mx-auto max-w-3xl space-y-5">
         {workspace.company?.isDemo && (
           <p className="rounded-xl border border-violet/30 bg-violet/10 px-4 py-3 text-sm font-medium text-violet">
-            Demo profile — this sample data is for demonstration only. Edit it or clear the workspace to use
+            Demo profile — sample data for demonstration only. Edit it or clear the workspace to use
             your own company.
           </p>
         )}
 
-        <form onSubmit={onSubmit} className="card-shadow panel-tint rounded-2xl border border-border bg-card p-6 sm:p-7">
-          <div className="flex items-start gap-3.5">
-            <span className="brand-gradient flex size-10 shrink-0 items-center justify-center rounded-xl text-brand-foreground">
-              <Building2 className="size-4.5" />
-            </span>
-            <div>
-              <h2 className="font-display text-base font-semibold text-foreground">Company details</h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Used to personalise every product analysis, dashboard metric and licence recommendation.
+        {/* Stepper */}
+        <ol className="card-shadow grid grid-cols-2 gap-2 rounded-2xl border border-border bg-card p-3 sm:grid-cols-4">
+          {STEPS.map((s, i) => {
+            const active = i === step;
+            const done = i < step;
+            return (
+              <li key={s.title}>
+                <button
+                  type="button"
+                  onClick={() => i <= step && setStep(i)}
+                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                    active ? "bg-navy text-navy-foreground" : done ? "bg-accent" : ""
+                  }`}
+                >
+                  <span
+                    className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                      active
+                        ? "bg-saffron text-navy"
+                        : done
+                          ? "bg-india-green-soft text-india-green-foreground"
+                          : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {done ? <Check className="size-3.5" /> : i + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-semibold">{s.title}</span>
+                    <span
+                      className={`block truncate text-[11px] ${active ? "text-navy-foreground/70" : "text-muted-foreground"}`}
+                    >
+                      {s.blurb}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="card-shadow panel-tint fade-up rounded-2xl border border-border bg-card p-6 sm:p-7">
+          {step === 0 && (
+            <div className="space-y-5">
+              <SectionHead
+                title="Company details"
+                blurb="Your identity on every report generated by Compliance Navigator."
+              />
+              <div>
+                <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-foreground">
+                  Company name <span className="text-saffron-foreground">*</span>
+                </label>
+                <input
+                  id="name"
+                  value={form.name}
+                  onChange={set("name")}
+                  placeholder="e.g. Bharat Industries Pvt Ltd"
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label htmlFor="website" className="mb-1.5 block text-sm font-medium text-foreground">
+                  Website <span className="text-muted-foreground">(optional)</span>
+                </label>
+                <input
+                  id="website"
+                  value={form.website}
+                  onChange={set("website")}
+                  placeholder="https://"
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="description"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
+                >
+                  What does your company do?{" "}
+                  <span className="text-muted-foreground">(optional)</span>
+                </label>
+                <textarea
+                  id="description"
+                  rows={3}
+                  value={form.description}
+                  onChange={set("description")}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          )}
+
+          {step === 1 && (
+            <div className="space-y-5">
+              <SectionHead
+                title="Business information"
+                blurb="Select every role your business plays — a manufacturer who also exports faces both sets of requirements."
+              />
+              <MultiSelect
+                required
+                label="Business types"
+                options={BUSINESS_TYPES}
+                value={form.businessTypes}
+                onChange={(businessTypes) => setForm((f) => ({ ...f, businessTypes }))}
+                helper="Choose all that apply. Each adds its own compliance obligations."
+              />
+              <div>
+                <label
+                  htmlFor="companyStage"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
+                >
+                  Company stage
+                </label>
+                <select
+                  id="companyStage"
+                  value={form.companyStage}
+                  onChange={set("companyStage")}
+                  className={inputClass}
+                >
+                  {COMPANY_STAGES.map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-5">
+              <SectionHead
+                title="Industries & location"
+                blurb="Industries shape which standards apply; location drives state licences and pollution control."
+              />
+              <MultiSelect
+                required
+                label="Industries"
+                options={INDUSTRIES}
+                value={form.industries}
+                onChange={(industries) => setForm((f) => ({ ...f, industries }))}
+                helper="Search and pick one or more. You can add your own too."
+              />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="state" className="mb-1.5 block text-sm font-medium text-foreground">
+                    State <span className="text-saffron-foreground">*</span>
+                  </label>
+                  <select id="state" value={form.state} onChange={set("state")} className={inputClass}>
+                    <option value="">Select a state</option>
+                    {INDIAN_STATES.map((o) => (
+                      <option key={o}>{o}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="city" className="mb-1.5 block text-sm font-medium text-foreground">
+                    City <span className="text-saffron-foreground">*</span>
+                  </label>
+                  <input
+                    id="city"
+                    value={form.city}
+                    onChange={set("city")}
+                    placeholder="e.g. Pune"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+              <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <MapPin className="size-3.5" />
+                State-level requirements differ significantly across India.
               </p>
             </div>
-          </div>
+          )}
 
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-foreground">
-                Company Name
-              </label>
-              <input id="name" required value={form.name} onChange={set("name")} placeholder="e.g. Bharat Industries Pvt Ltd" className={inputClass} />
+          {step === 3 && (
+            <div className="space-y-5">
+              <SectionHead title="Review & save" blurb="Confirm your profile before saving." />
+              <dl className="grid gap-3 sm:grid-cols-2">
+                <Review label="Company" value={form.name || "—"} />
+                <Review label="Stage" value={form.companyStage} />
+                <Review label="Business types" value={form.businessTypes.join(", ") || "—"} />
+                <Review label="Industries" value={form.industries.join(", ") || "—"} />
+                <Review label="Location" value={[form.city, form.state].filter(Boolean).join(", ") || "—"} />
+                <Review label="Website" value={form.website || "—"} />
+                {form.description && (
+                  <div className="sm:col-span-2">
+                    <Review label="About" value={form.description} />
+                  </div>
+                )}
+              </dl>
             </div>
-            <div>
-              <label htmlFor="businessType" className="mb-1.5 block text-sm font-medium text-foreground">
-                Business Type
-              </label>
-              <select id="businessType" value={form.businessType} onChange={set("businessType")} className={inputClass}>
-                {BUSINESS_TYPES.map((o) => (
-                  <option key={o}>{o}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="industry" className="mb-1.5 block text-sm font-medium text-foreground">
-                Industry
-              </label>
-              <select id="industry" value={form.industry} onChange={set("industry")} className={inputClass}>
-                {INDUSTRIES.map((o) => (
-                  <option key={o}>{o}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="companyStage" className="mb-1.5 block text-sm font-medium text-foreground">
-                Company Stage
-              </label>
-              <select id="companyStage" value={form.companyStage} onChange={set("companyStage")} className={inputClass}>
-                {COMPANY_STAGES.map((o) => (
-                  <option key={o}>{o}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="website" className="mb-1.5 block text-sm font-medium text-foreground">
-                Website <span className="text-muted-foreground">(optional)</span>
-              </label>
-              <input id="website" value={form.website} onChange={set("website")} placeholder="https://" className={inputClass} />
-            </div>
-            <div>
-              <label htmlFor="state" className="mb-1.5 block text-sm font-medium text-foreground">
-                State
-              </label>
-              <input id="state" required value={form.state} onChange={set("state")} placeholder="e.g. Maharashtra" className={inputClass} />
-            </div>
-            <div>
-              <label htmlFor="city" className="mb-1.5 block text-sm font-medium text-foreground">
-                City
-              </label>
-              <input id="city" required value={form.city} onChange={set("city")} placeholder="e.g. Pune" className={inputClass} />
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="description" className="mb-1.5 block text-sm font-medium text-foreground">
-                What does your company do? <span className="text-muted-foreground">(optional)</span>
-              </label>
-              <textarea id="description" rows={3} value={form.description} onChange={set("description")} className={inputClass} />
-            </div>
-          </div>
+          )}
 
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
-            <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              <MapPin className="size-3.5" />
-              Location drives state-level licences and pollution control requirements.
+          {error && (
+            <p className="mt-5 rounded-lg border border-destructive/30 bg-destructive/8 px-3.5 py-2.5 text-xs font-semibold text-destructive">
+              {error}
             </p>
+          )}
+
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
             <button
-              type="submit"
-              className="brand-gradient inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90"
+              type="button"
+              onClick={() => setStep((s) => Math.max(0, s - 1))}
+              disabled={step === 0}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:opacity-40"
             >
-              <Save className="size-4" />
-              {exists ? "Save Changes" : "Create Profile"}
+              <ArrowLeft className="size-4" />
+              Back
             </button>
+            {step < STEPS.length - 1 ? (
+              <button
+                type="button"
+                onClick={next}
+                className="brand-gradient inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90"
+              >
+                Continue
+                <ArrowRight className="size-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={save}
+                className="brand-gradient inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90"
+              >
+                <Save className="size-4" />
+                {exists ? "Save Changes" : "Create Profile"}
+              </button>
+            )}
           </div>
-          {saved && <p className="mt-3 text-xs font-semibold text-success-foreground">Profile saved.</p>}
-        </form>
+        </div>
 
         {exists && (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5">
+            <div className="min-w-0">
               <p className="text-sm font-semibold text-foreground">Clear workspace</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Removes the company profile, products and tracked requirements stored on this device.
@@ -219,6 +404,7 @@ function CompanyPage() {
               onClick={() => {
                 clearWorkspace();
                 setForm(EMPTY);
+                setStep(0);
               }}
               className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-destructive/30 px-4 py-2.5 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10"
             >
@@ -229,5 +415,25 @@ function CompanyPage() {
         )}
       </div>
     </DashboardLayout>
+  );
+}
+
+function SectionHead({ title, blurb }: { title: string; blurb: string }) {
+  return (
+    <div>
+      <h2 className="font-display text-lg font-semibold text-foreground">{title}</h2>
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{blurb}</p>
+    </div>
+  );
+}
+
+function Review({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-surface px-4 py-3">
+      <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="mt-1 text-sm font-medium text-foreground">{value}</dd>
+    </div>
   );
 }
