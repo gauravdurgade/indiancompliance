@@ -107,11 +107,22 @@ export const COMPANY_STAGES = [
 ];
 
 export const BUSINESS_TYPES = [
-  "Manufacturing",
-  "Trading / Distribution",
+  "Manufacturer",
+  "Exporter",
   "Importer",
+  "Distributor",
+  "Trader",
   "Service Provider",
   "E-commerce Seller",
+  "Contract Manufacturer",
+  "Assembler",
+];
+
+export const COMPANY_SIZES = [
+  "Micro Enterprise",
+  "Small Enterprise",
+  "Medium Enterprise",
+  "Large Enterprise",
 ];
 
 export const INDUSTRIES = [
