@@ -22,13 +22,29 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
+/** Upgrades profiles saved before multi-select business types/industries. */
+function migrate(company: Company | null): Company | null {
+  if (!company) return null;
+  const businessTypes = company.businessTypes?.length
+    ? company.businessTypes
+    : company.businessType
+      ? [company.businessType]
+      : [];
+  const industries = company.industries?.length
+    ? company.industries
+    : company.industry
+      ? [company.industry]
+      : [];
+  return { ...company, businessTypes, industries };
+}
+
 export function loadWorkspace(): Workspace {
   if (typeof window === "undefined") return EMPTY_WORKSPACE;
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return EMPTY_WORKSPACE;
     const parsed = JSON.parse(raw) as Workspace;
-    return { company: parsed.company ?? null, products: parsed.products ?? [] };
+    return { company: migrate(parsed.company ?? null), products: parsed.products ?? [] };
   } catch {
     return EMPTY_WORKSPACE;
   }
