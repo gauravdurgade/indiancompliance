@@ -368,3 +368,107 @@
     animation: none !important;
   }
 }
+
+/* ---- Premium surfaces & accents ---- */
+
+@utility app-canvas {
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(ellipse 45% 40% at 0% 0%, oklch(0.52 0.2 266 / 0.1), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 100% 0%, oklch(0.55 0.22 296 / 0.08), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, oklch(0.53 0.15 156 / 0.06), transparent 65%);
+  background-attachment: fixed;
+}
+
+@utility sidebar-gradient {
+  background-image: linear-gradient(
+    170deg,
+    oklch(0.24 0.09 268) 0%,
+    var(--color-sidebar) 45%,
+    oklch(0.19 0.08 288) 100%
+  );
+}
+
+@utility glass-panel {
+  background-color: color-mix(in oklab, var(--color-card) 82%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+@utility elevated-card {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  border-radius: var(--radius-2xl);
+  box-shadow:
+    0 1px 2px oklch(0.22 0.07 265 / 0.05),
+    0 14px 34px -20px oklch(0.22 0.07 265 / 0.28);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+  &:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--color-brand) 26%, var(--color-border));
+    box-shadow:
+      0 1px 2px oklch(0.22 0.07 265 / 0.06),
+      0 22px 44px -22px oklch(0.35 0.16 266 / 0.34);
+  }
+}
+
+@utility accent-top {
+  position: relative;
+  overflow: hidden;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background-image: linear-gradient(
+      90deg,
+      var(--color-brand),
+      var(--color-violet) 55%,
+      var(--color-saffron)
+    );
+  }
+}
+
+@utility btn-primary-gradient {
+  background-image: linear-gradient(135deg, var(--color-brand), oklch(0.46 0.21 285));
+  color: var(--color-brand-foreground);
+  box-shadow: 0 10px 24px -12px oklch(0.5 0.2 266 / 0.7);
+  transition:
+    filter 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+  &:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px -12px oklch(0.5 0.2 266 / 0.8);
+  }
+}
+
+@utility btn-accent-gradient {
+  background-image: linear-gradient(135deg, var(--color-saffron), oklch(0.66 0.19 40));
+  color: oklch(0.99 0.01 80);
+  transition:
+    filter 160ms ease,
+    transform 160ms ease;
+  &:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+}
+
+@utility section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--color-brand) 22%, transparent);
+  background-color: color-mix(in oklab, var(--color-brand) 9%, transparent);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
