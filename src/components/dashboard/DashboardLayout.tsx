@@ -38,7 +38,7 @@ export function DashboardLayout({
   const company = workspace.company;
 
   const sidebar = (
-    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+    <div className="sidebar-gradient flex h-full flex-col text-sidebar-foreground">
       <Link to="/" className="flex items-center gap-3 px-5 py-5" onClick={() => setOpen(false)}>
         <CompassMark className="brand-gradient size-10 text-brand-foreground" />
         <span className="flex flex-col leading-none">
@@ -56,9 +56,10 @@ export function DashboardLayout({
             to={item.to}
             onClick={() => setOpen(false)}
             activeProps={{
-              className: "bg-brand/25 text-sidebar-foreground ring-1 ring-brand/40",
+              className:
+                "bg-gradient-to-r from-brand/40 to-violet/25 text-sidebar-foreground shadow-[inset_3px_0_0_0_var(--color-saffron)]",
             }}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-muted transition-colors hover:bg-white/5 hover:text-sidebar-foreground"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-muted transition-all duration-150 hover:bg-white/8 hover:text-sidebar-foreground"
           >
             <item.icon className="size-4.5 shrink-0" />
             {item.label}
@@ -93,7 +94,7 @@ export function DashboardLayout({
   );
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="app-canvas min-h-screen">
       <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-[248px] lg:block">{sidebar}</aside>
 
       {open && (
@@ -108,7 +109,7 @@ export function DashboardLayout({
       )}
 
       <div className="lg:pl-[248px]">
-        <header className="no-print sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+        <header className="accent-top no-print sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-7">
             <div className="flex min-w-0 items-center gap-3">
               <button

@@ -23,7 +23,7 @@ export function CostPanel({ requirements }: { requirements: Requirement[] }) {
   const peak = items[0]?.estimatedCostMax ?? 1;
 
   return (
-    <section className="card-shadow panel-tint rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <section className="elevated-card panel-tint p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-display text-base font-semibold text-foreground">

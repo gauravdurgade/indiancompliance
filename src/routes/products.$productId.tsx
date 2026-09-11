@@ -90,7 +90,7 @@ function ProductDetailPage() {
       </div>
 
       {!analysis ? (
-        <div className="card-shadow rounded-2xl border border-border bg-card p-8 text-center">
+        <div className="elevated-card p-8 text-center">
           <h2 className="font-display text-lg font-semibold text-foreground">No analysis yet</h2>
           <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
             Run an AI compliance analysis to discover applicable standards, testing, certification and

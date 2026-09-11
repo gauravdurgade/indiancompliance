@@ -172,7 +172,7 @@ function ProductsPage() {
       )}
 
       {products.length === 0 ? (
-        <div className="card-shadow rounded-2xl border border-border bg-card p-8 text-center">
+        <div className="elevated-card p-8 text-center">
           <span className="brand-gradient mx-auto flex size-12 items-center justify-center rounded-xl text-brand-foreground">
             <Package className="size-5" />
           </span>

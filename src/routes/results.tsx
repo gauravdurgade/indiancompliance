@@ -27,7 +27,7 @@ function ResultsPage() {
 
   if (!result) {
     return (
-      <div className="min-h-screen bg-surface">
+      <div className="app-canvas min-h-screen">
         <AppHeader />
         <main className="mx-auto max-w-xl px-4 py-24 text-center">
           <h1 className="text-xl font-semibold text-foreground">No assessment found</h1>
@@ -54,7 +54,7 @@ function ResultsPage() {
   ].filter(Boolean);
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="app-canvas min-h-screen">
       <AppHeader />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
