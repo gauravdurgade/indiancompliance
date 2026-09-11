@@ -84,7 +84,13 @@ function DashboardPage() {
   return (
     <DashboardLayout
       title={company ? company.name : "Dashboard"}
-      subtitle={company ? `${company.industry} · ${company.city}, ${company.state}` : undefined}
+      subtitle={
+        company
+          ? [industriesOf(company).join(", "), [company.city, company.state].filter(Boolean).join(", ")]
+              .filter(Boolean)
+              .join(" · ")
+          : undefined
+      }
       actions={
         <Link
           to="/products"
