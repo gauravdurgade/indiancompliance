@@ -14,6 +14,7 @@ import { ProgressBar, ProgressRing } from "@/components/dashboard/ProgressRing";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { HealthBadge } from "@/components/dashboard/TrackBadge";
 import { companyTotals, productMetrics, recommendations, seedDemoWorkspace } from "@/lib/company/store";
+import { industriesOf } from "@/lib/company/types";
 import { useWorkspace } from "@/lib/company/useWorkspace";
 import { formatINR } from "@/lib/compliance/types";
 
