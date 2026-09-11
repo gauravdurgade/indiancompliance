@@ -8,9 +8,20 @@ const confidenceStyles: Record<string, string> = {
   Low: "bg-neutral-status text-neutral-status-foreground",
 };
 
+const categoryEdge: Record<string, string> = {
+  "Indian Standards": "before:bg-chakra",
+  "Testing & Safety": "before:bg-violet",
+  Certification: "before:bg-india-green",
+  "Approvals & Licences": "before:bg-saffron",
+};
+
 export function RequirementCard({ requirement }: { requirement: Requirement }) {
   return (
-    <article className="card-shadow group flex flex-col rounded-xl border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-lg">
+    <article
+      className={`elevated-card group relative flex flex-col overflow-hidden p-5 pl-6 before:absolute before:inset-y-0 before:left-0 before:w-1 ${
+        categoryEdge[requirement.category] ?? "before:bg-brand"
+      }`}
+    >
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-display text-[15px] font-semibold leading-snug text-foreground">
           {requirement.name}
