@@ -39,21 +39,33 @@ const pillars = [
     icon: FileText,
     title: "Indian Standards",
     description: "Identify the IS specifications and technical standards relevant to your product and material.",
+    chip: "bg-chakra text-background",
+    tint: "from-chakra/12",
+    edge: "hover:border-chakra/40",
   },
   {
     icon: FlaskConical,
     title: "Testing & Safety",
     description: "Understand the safety, performance and laboratory testing expectations before you go to market.",
+    chip: "bg-violet text-violet-foreground",
+    tint: "from-violet/12",
+    edge: "hover:border-violet/40",
   },
   {
     icon: BadgeCheck,
     title: "Certification",
     description: "See which certification schemes and marks your product category is likely to require.",
+    chip: "bg-india-green text-india-green-soft",
+    tint: "from-india-green/12",
+    edge: "hover:border-india-green/40",
   },
   {
     icon: Landmark,
     title: "Approvals & Licences",
     description: "Surface the regulatory approvals and state-level licences tied to your operations and location.",
+    chip: "bg-saffron text-saffron-soft",
+    tint: "from-saffron/14",
+    edge: "hover:border-saffron/40",
   },
 ];
 
