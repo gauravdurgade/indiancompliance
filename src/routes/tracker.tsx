@@ -63,7 +63,7 @@ function TrackerPage() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="card-shadow rounded-2xl border border-border bg-card p-8 text-center">
+        <div className="elevated-card p-8 text-center">
           <h2 className="font-display text-lg font-semibold text-foreground">Nothing to track yet</h2>
           <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
             Analyse a product to populate your compliance tracker with requirements.

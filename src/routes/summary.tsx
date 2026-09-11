@@ -60,7 +60,7 @@ function SummaryPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="app-canvas min-h-screen">
       <AppHeader />
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <div className="fade-up flex flex-wrap items-center justify-between gap-4">

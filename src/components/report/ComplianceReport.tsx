@@ -164,7 +164,7 @@ export function ComplianceReport({
         <div className="fade-up grid gap-5 lg:grid-cols-[1fr_360px]">
           <div className="space-y-5">
             {result.summary && (
-              <section className="card-shadow rounded-2xl border border-border bg-card p-5 sm:p-6">
+              <section className="elevated-card p-5 sm:p-6">
                 <div className="flex items-center gap-2.5">
                   <span className="flex size-8 items-center justify-center rounded-lg bg-accent">
                     <Sparkles className="size-4 text-brand" />
@@ -178,7 +178,7 @@ export function ComplianceReport({
             )}
 
             {result.nextSteps.length > 0 && (
-              <section className="card-shadow rounded-2xl border border-border bg-card p-5 sm:p-6">
+              <section className="elevated-card p-5 sm:p-6">
                 <div className="flex items-center gap-2.5">
                   <ClipboardCheck className="size-4 text-brand" />
                   <h3 className="font-display text-base font-semibold text-foreground">
@@ -198,7 +198,7 @@ export function ComplianceReport({
               </section>
             )}
 
-            <section className="card-shadow rounded-2xl border border-border bg-card p-5 sm:p-6">
+            <section className="elevated-card p-5 sm:p-6">
               <h3 className="font-display text-base font-semibold text-foreground">
                 Requirements at a glance
               </h3>
@@ -251,7 +251,7 @@ export function ComplianceReport({
             <CostSummary requirements={requirements} />
 
             {result.verificationRequired.length > 0 && (
-              <section className="card-shadow rounded-2xl border border-border bg-card p-5">
+              <section className="elevated-card p-5">
                 <div className="flex items-center gap-2.5">
                   <BadgeCheck className="size-4 text-info-foreground" />
                   <h3 className="font-display text-sm font-semibold text-foreground">
@@ -359,7 +359,7 @@ function OfficialSources({ result }: { result: AnalysisResult }) {
   const sources = result.requirements.filter((r) => r.sourceUrl);
   if (sources.length === 0) return null;
   return (
-    <section className="card-shadow rounded-2xl border border-border bg-card p-5">
+    <section className="elevated-card p-5">
       <div className="flex items-center gap-2.5">
         <CheckCircle2 className="size-4 text-india-green" />
         <h3 className="font-display text-sm font-semibold text-foreground">Official sources</h3>

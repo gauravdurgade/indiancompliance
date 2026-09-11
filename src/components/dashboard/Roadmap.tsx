@@ -33,7 +33,7 @@ export function Roadmap({
   tracking?: Record<string, TrackStatus>;
 }) {
   return (
-    <section className="card-shadow rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <section className="elevated-card p-5 sm:p-6">
       <h2 className="font-display text-base font-semibold text-foreground">Compliance roadmap</h2>
       <p className="mt-1 text-xs text-muted-foreground">
         Discover → Understand → Estimate → Act → Track

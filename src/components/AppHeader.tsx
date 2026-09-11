@@ -15,10 +15,11 @@ export function AppHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="no-print sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
+      <div className="tricolor-bar h-[3px] w-full" />
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
-          <CompassMark />
+          <CompassMark className="brand-gradient text-brand-foreground" />
           <Wordmark />
         </Link>
 
@@ -28,8 +29,8 @@ export function AppHeader() {
               key={item.to}
               to={item.to}
               activeOptions={{ exact: item.to === "/" }}
-              activeProps={{ className: "bg-accent text-accent-foreground" }}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+              activeProps={{ className: "bg-brand/10 text-brand ring-1 ring-brand/20" }}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
             >
               {item.label}
             </Link>
@@ -39,7 +40,7 @@ export function AppHeader() {
         <div className="flex items-center gap-2">
           <Link
             to="/assessment"
-            className="hidden items-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:inline-flex"
+            className="btn-primary-gradient hidden items-center rounded-xl px-4 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:inline-flex"
           >
             Start Assessment
           </Link>
@@ -48,7 +49,7 @@ export function AppHeader() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="inline-flex size-10 items-center justify-center rounded-lg border border-border text-foreground transition-colors hover:bg-accent md:hidden"
+            className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-card text-brand transition-colors hover:bg-accent md:hidden"
           >
             {open ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
@@ -64,8 +65,8 @@ export function AppHeader() {
                 to={item.to}
                 onClick={() => setOpen(false)}
                 activeOptions={{ exact: item.to === "/" }}
-                activeProps={{ className: "bg-accent text-accent-foreground" }}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/60"
+                activeProps={{ className: "bg-brand/10 text-brand" }}
+                className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent"
               >
                 {item.label}
               </Link>
@@ -73,7 +74,7 @@ export function AppHeader() {
             <Link
               to="/assessment"
               onClick={() => setOpen(false)}
-              className="mt-1 rounded-lg bg-primary px-3 py-2.5 text-center text-sm font-semibold text-primary-foreground sm:hidden"
+              className="btn-primary-gradient mt-1 rounded-xl px-3 py-2.5 text-center text-sm font-semibold sm:hidden"
             >
               Start Assessment
             </Link>

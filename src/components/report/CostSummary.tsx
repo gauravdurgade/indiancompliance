@@ -42,7 +42,7 @@ export function CostSummary({ requirements }: { requirements: Requirement[] }) {
   const peak = Math.max(1, ...rows.map((r) => r.max));
 
   return (
-    <section className="card-shadow rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <section className="elevated-card p-5 sm:p-6">
       <h2 className="font-display text-base font-semibold text-foreground">
         Estimated compliance cost
       </h2>

@@ -153,7 +153,7 @@ function DashboardPage() {
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <section className="card-shadow rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <section className="elevated-card p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-base font-semibold text-foreground">Product compliance</h2>
             <Link to="/products" className="text-xs font-semibold text-brand hover:underline">
@@ -193,7 +193,7 @@ function DashboardPage() {
           )}
         </section>
 
-        <section className="card-shadow rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <section className="elevated-card p-5 sm:p-6">
           <h2 className="font-display text-base font-semibold text-foreground">Recommended actions</h2>
           {recs.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">
