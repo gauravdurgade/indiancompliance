@@ -17,17 +17,29 @@ export function RequirementRow({
   const [open, setOpen] = useState(false);
   const cost = costRange(requirement);
 
+  const edge: Record<string, string> = {
+    "Indian Standards": "before:bg-chakra",
+    "Testing & Safety": "before:bg-violet",
+    Certification: "before:bg-india-green",
+    "Approvals & Licences": "before:bg-saffron",
+  };
+
   return (
-    <article className="card-shadow overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-md">
+    <article
+      className={`elevated-card relative overflow-hidden before:absolute before:inset-y-0 before:left-0 before:w-1 ${
+        edge[requirement.category] ?? "before:bg-brand"
+      }`}
+    >
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-start gap-3 p-4 text-left sm:p-5"
+        className="flex w-full items-start gap-3 py-4 pl-5 pr-4 text-left sm:pl-6 sm:pr-5"
       >
         <ChevronDown
-          className={`mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className={`mt-1 size-4 shrink-0 text-brand transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
+
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-display text-[15px] font-semibold leading-snug text-foreground">
