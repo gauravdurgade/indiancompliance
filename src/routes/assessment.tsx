@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Briefcase, CheckCircle2, FileUp, Loader2, MapPin, Package, Paperclip, Search, X } from "lucide-react";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
-import { extractDocumentText } from "@/lib/compliance/document";
+import { extractDocumentText, isImageFile, readImageDataUrl } from "@/lib/compliance/document";
+import { analyzeProductImage } from "@/lib/compliance/vision.functions";
 import { loadAssessment, saveAssessment } from "@/lib/compliance/store";
 import type { Assessment } from "@/lib/compliance/types";
 
@@ -111,6 +112,9 @@ function AssessmentPage() {
   const [docStatus, setDocStatus] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageNote, setImageNote] = useState<string | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
 
   const update =
     (key: keyof Assessment) =>
@@ -128,7 +132,55 @@ function AssessmentPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setImageError(null);
+
+    if (isImageFile(file)) {
+      // 4th input option: IMAGE. The extracted description feeds the SAME
+      // assessment fields / document context used by PDF, TXT and CSV.
+      try {
+        const dataUrl = await readImageDataUrl(file);
+        setImagePreview(dataUrl);
+        const base64 = dataUrl.split(",")[1] ?? "";
+        const mime = /\.png$/i.test(file.name) || file.type === "image/png" ? "image/png" : "image/jpeg";
+        const info = await analyzeProductImage({ data: { base64, mime, name: file.name } });
+        setForm((f) => ({
+          ...f,
+          product: f.product?.trim() ? f.product : info.product || f.product,
+          material: f.material?.trim() ? f.material : info.material || f.material,
+          intendedUse: f.intendedUse?.trim() ? f.intendedUse : info.intendedUse || f.intendedUse,
+          quantity: f.quantity?.trim() ? f.quantity : info.quantity || f.quantity,
+          documentName: file.name,
+          documentText: info.description || undefined,
+        }));
+        const missing = [
+          !info.product && "product name",
+          !info.material && "material",
+          !info.intendedUse && "intended use",
+        ].filter(Boolean);
+        setDocStatus(`${file.name} — image analysed and used as extra context.`);
+        setImageNote(
+          missing.length
+            ? `The image did not clearly show the ${missing.join(", ")}. Please enter or confirm those fields below.`
+            : "Extracted details were filled in below — please review and confirm them before continuing.",
+        );
+      } catch (err) {
+        setImagePreview((p) => p);
+        setDocStatus(null);
+        setImageNote(null);
+        setImageError(
+          err instanceof Error
+            ? `${err.message} You can still fill the fields manually and continue.`
+            : "The image could not be analysed. Please fill the fields manually and continue.",
+        );
+      }
+      setUploading(false);
+      e.target.value = "";
+      return;
+    }
+
     const doc = await extractDocumentText(file);
+    setImagePreview(null);
+    setImageNote(null);
     setForm((f) => ({ ...f, documentName: doc.name, documentText: doc.text || undefined }));
     setDocStatus(
       doc.extracted
@@ -141,6 +193,9 @@ function AssessmentPage() {
   const clearFile = () => {
     setForm((f) => ({ ...f, documentName: undefined, documentText: undefined }));
     setDocStatus(null);
+    setImagePreview(null);
+    setImageNote(null);
+    setImageError(null);
   };
 
   const onSubmit = (e: React.FormEvent) => {
@@ -270,10 +325,53 @@ function AssessmentPage() {
                 ) : (
                   <FileUp className="size-4 text-primary" />
                 )}
-                <span className="font-semibold">Upload specification document</span>
-                <span className="text-xs text-muted-foreground">PDF, TXT, MD or CSV</span>
-                <input type="file" accept=".pdf,.txt,.md,.csv" className="hidden" onChange={onFile} />
+                <span className="font-semibold">Upload specification document or product image</span>
+                <input
+                  type="file"
+                  accept=".pdf,.txt,.md,.csv,.jpg,.jpeg,.png"
+                  className="hidden"
+                  onChange={onFile}
+                />
               </label>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {[
+                  { icon: "📄", label: "PDF" },
+                  { icon: "📝", label: "TXT" },
+                  { icon: "📊", label: "CSV" },
+                  { icon: "🖼️", label: "IMAGE" },
+                ].map((t) => (
+                  <span
+                    key={t.label}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-semibold text-muted-foreground"
+                  >
+                    <span aria-hidden="true">{t.icon}</span>
+                    {t.label}
+                  </span>
+                ))}
+              </div>
+              {imagePreview && (
+                <div className="mt-3 flex items-center gap-3 rounded-lg border border-border bg-card p-3">
+                  <img
+                    src={imagePreview}
+                    alt="Uploaded product image preview"
+                    className="size-20 rounded-lg border border-border object-cover"
+                  />
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Image preview — JPG, JPEG and PNG are analysed with AI vision to pre-fill the product
+                    details above.
+                  </p>
+                </div>
+              )}
+              {imageNote && (
+                <p className="mt-3 rounded-lg border border-border bg-card px-3 py-2.5 text-xs leading-relaxed text-foreground">
+                  {imageNote}
+                </p>
+              )}
+              {imageError && (
+                <p className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs leading-relaxed text-destructive">
+                  {imageError}
+                </p>
+              )}
               {docStatus && (
                 <div className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
                   <p className="text-xs leading-relaxed text-foreground">{docStatus}</p>
