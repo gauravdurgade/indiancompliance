@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Briefcase, CheckCircle2, FileUp, Loader2, MapPin, Package, Paperclip, Search, X } from "lucide-react";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
-import { extractDocumentText } from "@/lib/compliance/document";
+import { extractDocumentText, isImageFile, readImageDataUrl } from "@/lib/compliance/document";
+import { analyzeProductImage } from "@/lib/compliance/vision.functions";
 import { loadAssessment, saveAssessment } from "@/lib/compliance/store";
 import type { Assessment } from "@/lib/compliance/types";
 
