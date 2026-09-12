@@ -132,7 +132,55 @@ function AssessmentPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setImageError(null);
+
+    if (isImageFile(file)) {
+      // 4th input option: IMAGE. The extracted description feeds the SAME
+      // assessment fields / document context used by PDF, TXT and CSV.
+      try {
+        const dataUrl = await readImageDataUrl(file);
+        setImagePreview(dataUrl);
+        const base64 = dataUrl.split(",")[1] ?? "";
+        const mime = /\.png$/i.test(file.name) || file.type === "image/png" ? "image/png" : "image/jpeg";
+        const info = await analyzeProductImage({ data: { base64, mime, name: file.name } });
+        setForm((f) => ({
+          ...f,
+          product: f.product?.trim() ? f.product : info.product || f.product,
+          material: f.material?.trim() ? f.material : info.material || f.material,
+          intendedUse: f.intendedUse?.trim() ? f.intendedUse : info.intendedUse || f.intendedUse,
+          quantity: f.quantity?.trim() ? f.quantity : info.quantity || f.quantity,
+          documentName: file.name,
+          documentText: info.description || undefined,
+        }));
+        const missing = [
+          !info.product && "product name",
+          !info.material && "material",
+          !info.intendedUse && "intended use",
+        ].filter(Boolean);
+        setDocStatus(`${file.name} — image analysed and used as extra context.`);
+        setImageNote(
+          missing.length
+            ? `The image did not clearly show the ${missing.join(", ")}. Please enter or confirm those fields below.`
+            : "Extracted details were filled in below — please review and confirm them before continuing.",
+        );
+      } catch (err) {
+        setImagePreview((p) => p);
+        setDocStatus(null);
+        setImageNote(null);
+        setImageError(
+          err instanceof Error
+            ? `${err.message} You can still fill the fields manually and continue.`
+            : "The image could not be analysed. Please fill the fields manually and continue.",
+        );
+      }
+      setUploading(false);
+      e.target.value = "";
+      return;
+    }
+
     const doc = await extractDocumentText(file);
+    setImagePreview(null);
+    setImageNote(null);
     setForm((f) => ({ ...f, documentName: doc.name, documentText: doc.text || undefined }));
     setDocStatus(
       doc.extracted
@@ -145,6 +193,9 @@ function AssessmentPage() {
   const clearFile = () => {
     setForm((f) => ({ ...f, documentName: undefined, documentText: undefined }));
     setDocStatus(null);
+    setImagePreview(null);
+    setImageNote(null);
+    setImageError(null);
   };
 
   const onSubmit = (e: React.FormEvent) => {
