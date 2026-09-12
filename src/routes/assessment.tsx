@@ -112,6 +112,9 @@ function AssessmentPage() {
   const [docStatus, setDocStatus] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageNote, setImageNote] = useState<string | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
 
   const update =
     (key: keyof Assessment) =>
