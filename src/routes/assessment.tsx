@@ -325,10 +325,53 @@ function AssessmentPage() {
                 ) : (
                   <FileUp className="size-4 text-primary" />
                 )}
-                <span className="font-semibold">Upload specification document</span>
-                <span className="text-xs text-muted-foreground">PDF, TXT, MD or CSV</span>
-                <input type="file" accept=".pdf,.txt,.md,.csv" className="hidden" onChange={onFile} />
+                <span className="font-semibold">Upload specification document or product image</span>
+                <input
+                  type="file"
+                  accept=".pdf,.txt,.md,.csv,.jpg,.jpeg,.png"
+                  className="hidden"
+                  onChange={onFile}
+                />
               </label>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {[
+                  { icon: "📄", label: "PDF" },
+                  { icon: "📝", label: "TXT" },
+                  { icon: "📊", label: "CSV" },
+                  { icon: "🖼️", label: "IMAGE" },
+                ].map((t) => (
+                  <span
+                    key={t.label}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-semibold text-muted-foreground"
+                  >
+                    <span aria-hidden="true">{t.icon}</span>
+                    {t.label}
+                  </span>
+                ))}
+              </div>
+              {imagePreview && (
+                <div className="mt-3 flex items-center gap-3 rounded-lg border border-border bg-card p-3">
+                  <img
+                    src={imagePreview}
+                    alt="Uploaded product image preview"
+                    className="size-20 rounded-lg border border-border object-cover"
+                  />
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Image preview — JPG, JPEG and PNG are analysed with AI vision to pre-fill the product
+                    details above.
+                  </p>
+                </div>
+              )}
+              {imageNote && (
+                <p className="mt-3 rounded-lg border border-border bg-card px-3 py-2.5 text-xs leading-relaxed text-foreground">
+                  {imageNote}
+                </p>
+              )}
+              {imageError && (
+                <p className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs leading-relaxed text-destructive">
+                  {imageError}
+                </p>
+              )}
               {docStatus && (
                 <div className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
                   <p className="text-xs leading-relaxed text-foreground">{docStatus}</p>
