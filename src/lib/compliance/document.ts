@@ -7,6 +7,21 @@
  */
 export type ExtractedDocument = { name: string; text: string; extracted: boolean };
 
+/** True for the optional IMAGE upload option (JPG / JPEG / PNG only). */
+export function isImageFile(file: File): boolean {
+  return /^image\/(jpeg|jpg|png)$/i.test(file.type) || /\.(jpe?g|png)$/i.test(file.name);
+}
+
+/** Reads an image file as a base64 data URL (used for preview + AI vision). */
+export function readImageDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(new Error("read-failed"));
+    reader.readAsDataURL(file);
+  });
+}
+
 export async function extractDocumentText(file: File): Promise<ExtractedDocument> {
   const base = { name: file.name, text: "", extracted: false };
   try {
