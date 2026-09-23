@@ -15,13 +15,13 @@ import { CompassMark } from "@/components/Logo";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Compliance Navigator — Indian Standards Discovery" },
+      { title: "PRAMAN — Indian Standards Discovery" },
       {
         name: "description",
         content:
           "Discover the Indian standards, testing, certification and licensing requirements that apply to your product, with AI-assisted analysis and official sources.",
       },
-      { property: "og:title", content: "Compliance Navigator — Indian Standards Discovery" },
+      { property: "og:title", content: "PRAMAN — Indian Standards Discovery" },
       {
         property: "og:description",
         content:
@@ -115,7 +115,7 @@ function HomePage() {
                   </span>
                 </h1>
                 <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-navy-foreground/75 sm:text-lg">
-                  Compliance Navigator helps businesses discover the Indian standards, testing
+                  PRAMAN helps businesses discover the Indian standards, testing
                   requirements, certifications, approvals and licences that apply to their product —
                   explained, prioritised and linked to official sources.
                 </p>
@@ -256,7 +256,7 @@ function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-10 text-center sm:px-6">
           <CompassMark className="size-9 rounded-lg" />
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Compliance Navigator — AI-assisted guidance for discovery and preliminary assessment.
+            PRAMAN — AI-assisted guidance for discovery and preliminary assessment.
             Verify critical requirements with the relevant authority.
           </p>
         </div>

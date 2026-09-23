@@ -10,9 +10,9 @@ import type { Assessment } from "@/lib/compliance/types";
 export const Route = createFileRoute("/assessment")({
   head: () => ({
     meta: [
-      { title: "New Assessment — Compliance Navigator" },
+      { title: "New Assessment — PRAMAN" },
       { name: "description", content: "Tell us about your product to discover applicable compliance requirements." },
-      { property: "og:title", content: "New Assessment — Compliance Navigator" },
+      { property: "og:title", content: "New Assessment — PRAMAN" },
       { property: "og:description", content: "Tell us about your product to discover applicable compliance requirements." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
