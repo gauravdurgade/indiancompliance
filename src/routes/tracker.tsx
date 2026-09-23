@@ -9,12 +9,12 @@ import { useWorkspace } from "@/lib/company/useWorkspace";
 export const Route = createFileRoute("/tracker")({
   head: () => ({
     meta: [
-      { title: "Compliance Tracker — Compliance Navigator" },
+      { title: "Compliance Tracker — PRAMAN" },
       {
         name: "description",
         content: "Track every compliance requirement across your products and mark progress as work completes.",
       },
-      { property: "og:title", content: "Compliance Tracker — Compliance Navigator" },
+      { property: "og:title", content: "Compliance Tracker — PRAMAN" },
       {
         property: "og:description",
         content: "Track every compliance requirement across your products and mark progress.",

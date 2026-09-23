@@ -7,9 +7,9 @@ import { DISCLAIMER } from "@/lib/compliance/types";
 export const Route = createFileRoute("/summary")({
   head: () => ({
     meta: [
-      { title: "Compliance Summary — Compliance Navigator" },
+      { title: "Compliance Summary — PRAMAN" },
       { name: "description", content: "Full compliance report with standards, testing, certification, approvals and next steps." },
-      { property: "og:title", content: "Compliance Summary — Compliance Navigator" },
+      { property: "og:title", content: "Compliance Summary — PRAMAN" },
       { property: "og:description", content: "Full compliance report with standards, testing, certification, approvals and next steps." },
     ],
   }),

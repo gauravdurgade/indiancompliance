@@ -77,14 +77,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Compliance Navigator" },
+      { title: "PRAMAN" },
       {
         name: "description",
         content:
           "AI-powered Indian standards & compliance discovery platform. Find the standards, testing and compliance requirements applicable to your product.",
       },
-      { name: "author", content: "Compliance Navigator" },
-      { property: "og:title", content: "Compliance Navigator" },
+      { name: "author", content: "PRAMAN" },
+      { property: "og:title", content: "PRAMAN" },
       {
         property: "og:description",
         content: "Find the standards, testing and compliance requirements applicable to your product.",

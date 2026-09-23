@@ -12,12 +12,12 @@ import { saveAssessment } from "@/lib/compliance/store";
 export const Route = createFileRoute("/products/$productId")({
   head: () => ({
     meta: [
-      { title: "Product Compliance — Compliance Navigator" },
+      { title: "Product Compliance — PRAMAN" },
       {
         name: "description",
         content: "Requirements, estimated costs and compliance progress for a single product.",
       },
-      { property: "og:title", content: "Product Compliance — Compliance Navigator" },
+      { property: "og:title", content: "Product Compliance — PRAMAN" },
       {
         property: "og:description",
         content: "Requirements, estimated costs and compliance progress for a single product.",

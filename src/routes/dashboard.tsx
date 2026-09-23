@@ -21,13 +21,13 @@ import { formatINR } from "@/lib/compliance/types";
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Compliance Dashboard — Compliance Navigator" },
+      { title: "Compliance Dashboard — PRAMAN" },
       {
         name: "description",
         content:
           "Track compliance health, requirement progress and estimated costs across every product in your company.",
       },
-      { property: "og:title", content: "Compliance Dashboard — Compliance Navigator" },
+      { property: "og:title", content: "Compliance Dashboard — PRAMAN" },
       {
         property: "og:description",
         content: "Track compliance health, progress and estimated costs across your products.",

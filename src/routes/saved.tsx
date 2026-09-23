@@ -12,12 +12,12 @@ import {
 export const Route = createFileRoute("/saved")({
   head: () => ({
     meta: [
-      { title: "Saved Assessments — Compliance Navigator" },
+      { title: "Saved Assessments — PRAMAN" },
       {
         name: "description",
         content: "Review compliance assessments you have saved, with product, location and requirement counts.",
       },
-      { property: "og:title", content: "Saved Assessments — Compliance Navigator" },
+      { property: "og:title", content: "Saved Assessments — PRAMAN" },
       {
         property: "og:description",
         content: "Review compliance assessments you have saved, with product, location and requirement counts.",

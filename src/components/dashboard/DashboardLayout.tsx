@@ -42,7 +42,7 @@ export function DashboardLayout({
       <Link to="/" className="flex items-center gap-3 px-5 py-5" onClick={() => setOpen(false)}>
         <CompassMark className="brand-gradient size-10 text-brand-foreground" />
         <span className="flex flex-col leading-none">
-          <span className="font-display text-[15px] font-semibold">Compliance Navigator</span>
+          <span className="font-display text-[15px] font-semibold">PRAMAN</span>
           <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-sidebar-muted">
             Compliance Intelligence
           </span>
