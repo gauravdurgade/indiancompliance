@@ -31,10 +31,32 @@ export async function extractDocumentText(file: File): Promise<ExtractedDocument
     }
 
     const buf = new Uint8Array(await file.arrayBuffer());
+    if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+      try {
+        const pdfjs = await import("pdfjs-dist");
+        const workerUrl = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
+        pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+        const pdf = await pdfjs.getDocument({ data: buf.slice() }).promise;
+        const lines: string[] = [];
+        for (let p = 1; p <= Math.min(pdf.numPages, 30); p++) {
+          const content = await (await pdf.getPage(p)).getTextContent();
+          let line = "";
+          for (const item of content.items as { str?: string; hasEOL?: boolean }[]) {
+            line += item.str ?? "";
+            if (item.hasEOL) { lines.push(line); line = ""; }
+          }
+          if (line) lines.push(line);
+        }
+        const text = lines.map((l) => l.trim()).filter(Boolean).join("\n").slice(0, 8000);
+        if (text.length > 0) return { name: file.name, text, extracted: true };
+      } catch (err) {
+        console.warn("PDF extraction failed", err);
+      }
+    }
     const raw = new TextDecoder("latin1").decode(buf);
     const chunks = [...raw.matchAll(/\(([^()\\]{2,})\)\s*Tj/g)].map((m) => m[1]);
     const text = chunks.join(" ").replace(/\s+/g, " ").trim().slice(0, 8000);
-    if (text.length > 40) return { name: file.name, text, extracted: true };
+    if (text.length > 20) return { name: file.name, text, extracted: true };
     return base;
   } catch {
     return base;

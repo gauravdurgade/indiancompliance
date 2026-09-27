@@ -129,6 +129,7 @@ function AssessmentPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageNote, setImageNote] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [inputLang, setInputLang] = useState<"English" | "Hindi">(() => (loadOfficer().language === "Hindi" ? "Hindi" : "English"));
 
   const update =
     (key: keyof Assessment) =>
@@ -218,8 +219,7 @@ function AssessmentPage() {
     setSubmitting(true);
     const lines = SPEC_FIELDS.filter(([k]) => spec[k].trim()).map(([k, l]) => `${l}: ${spec[k].trim()}`);
     if (spec.free.trim()) lines.push(`Requirement: ${spec.free.trim()}`);
-    const lang = loadOfficer().language;
-    if (lines.length && lang !== "English") lines.push(`Input language: ${lang}. Interpret and respond in English.`);
+    if (lines.length && inputLang === "Hindi") lines.push("Input language: Hindi. Understand the Hindi text semantically as procurement requirements and respond entirely in English.");
     const specText = lines.length ? `TECHNICAL SPECIFICATION\n${lines.join("\n")}` : "";
     saveAssessment(
       specText
@@ -414,8 +414,15 @@ function AssessmentPage() {
           <section className="elevated-card p-5 sm:p-6">
             <h2 className="font-display text-base font-semibold text-foreground">Technical specifications</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Optional. Structured fields and free-text requirements — you can write in your preferred Indian language.
+              Optional. Structured fields and free-text requirements — you can write in English or Hindi.
             </p>
+            <label className="mt-3 inline-flex items-center gap-2 text-sm text-foreground">
+              Input Language:
+              <select value={inputLang} onChange={(e) => setInputLang(e.target.value as "English" | "Hindi")} className="rounded-lg border border-input bg-background px-2 py-1 text-sm">
+                <option>English</option>
+                <option>Hindi</option>
+              </select>
+            </label>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {SPEC_FIELDS.map(([k, label]) => (
                 <label key={k} className="block text-sm">
