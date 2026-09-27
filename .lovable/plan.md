@@ -1,34 +1,59 @@
-# PRAMAN — upgrade to a procurement standards intelligence platform
+# PRAMAN — SIH 26108 prototype upgrade (credit-efficient)
 
-The app is now renamed to PRAMAN everywhere (titles, header, sidebar, metadata, AI prompt). The rest of the request is large, so it is delivered in phases on top of the existing design, routes and AI engine — nothing existing is rebuilt or removed.
+The app is already renamed to PRAMAN. This plan extends the existing prototype — same routes, components, local workspace, AI analyzer, results pages, tracker and design system. No login, no accounts, no new backend, no real portal integration.
 
-## Phase 1 — Officer account, workspace & navigation
-- Procurement Officer profile replacing the company profile as the identity: name, organization/department, designation, email, contact, category, avatar, preferred language, procurement preferences. Kept in the existing local workspace store, with the current company profile preserved for existing saved data.
-- Profile / Settings page.
-- Language selector in the header and profile (English, Hindi, Marathi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese), stored as the officer's preference and passed to the analyzer so requirements can be entered in that language.
-- Navigation updated: Home, Dashboard, My Products, Analyze Product, Tender Analysis, Standards, Saved Standards, Analysis History, Documents, Profile.
+## Demo flow the prototype will support
 
-## Phase 2 — Products, history & dashboard analytics
-- Product records extended with technical specification fields (material, dimensions, capacity, operating conditions, performance, safety, intended use, industry, free-text notes), procurement/tender info, created/updated dates and archive.
-- Analysis History per product: every analysis stored as a dated version with the specs used, so officers can compare how recommendations changed. Re-analyze action on the product page.
-- Dashboard overview cards (Total Products, Total Analyses, Pending Reviews, Saved Standards), recent activity feed, and light analytics (analyses this month, standards recommended, certifications identified, documents analyzed, top categories).
+```text
+Officer profile -> Analyze Product  OR  Tender Analysis
+  -> requirements extracted -> officer reviews/edits
+  -> AI analysis -> primary Indian Standards
+  -> relationship map (normative, allied, test, terminology, safety, installation, related product)
+  -> version / amendment status -> certifications
+  -> "why recommended" explanation -> save standards
+  -> procurement roadmap -> Compliance Tracker
+```
 
-## Phase 3 — Standards intelligence
-- Recommendation results extended with standard number, title, relevance score, why relevant, version, amendment, status (Current / Superseded) and source, produced by the existing Gemini analyzer with an extended schema plus a curated demo standards dataset as fallback.
-- Related-standards view per primary standard: Allied, Normative References, Test Methods, Terminology, Safety, Installation, Related Product standards, shown as a connected relationship map rather than a flat list.
-- Version & amendment badges, with a warning when a superseded version is detected.
-- Certification & Compliance section (BIS, CRS, Hallmarking and others) with mandatory/recommended flag, authority, related standard and explanation — only where the analysis supports it.
-- Saved Standards (bookmarking) and a searchable Standards explorer with filters (category, industry, certification, current/superseded, product type).
+## Build order (highest demo value first)
 
-## Phase 4 — Tender specification analysis & documents
-- Tender Analysis page: upload PDF / DOC / DOCX / TXT / CSV / image, extract requirements into groups (product, technical, performance, safety, testing, certification, other), let the officer edit them, then run the existing analysis to get recommended standards.
-- Documents library listing uploaded files with the product/analysis they belong to.
-- Notifications for analysis completed, version change, amendment detected, certification identified.
-- "Ready for Procurement Portal Integration" (GeM / GePNIC) surface in settings, presented as an API-first concept, not a live integration.
+### 1. Standards intelligence in results (core SIH feature)
+- Each primary standard shows IS number, title, relevance score, plain-language "why PRAMAN recommends it", which requirements triggered it, current version, amendments, Current/Superseded status, source and official BIS link.
+- "Standards Relationship" section: primary standard in the centre with connected cards for Normative References, Allied, Test Methods, Terminology, Safety, Installation, Related Product standards (connector lines, not a flat list).
+- Version panel: current vs previous version, amendment numbers, warning banner when a superseded standard is detected.
+- Certification section (BIS Product Certification, CRS, Hallmarking, others) with Mandatory/Recommended, authority, related standard and reason — only when relevant to the product.
+- Anything not verified live is labelled "Demo / prototype data" with the official BIS link.
+
+### 2. Tender Analysis (new page)
+- Upload PDF / DOC / DOCX / TXT / CSV / image, or pick a sample tender.
+- Real extraction for TXT/CSV/PDF/image via the existing document and image readers; DOC/DOCX and fallbacks use a clearly labelled demo extraction from sample tenders.
+- Extracted requirements grouped into Product, Technical, Performance, Safety, Testing, Certification, Other — editable (add/edit/remove).
+- "Analyze Tender Requirements" sends them into the same analyzer and results page.
+
+### 3. Analyze Product form upgrade
+- Adds structured fields: product category, dimensions, capacity, operating conditions, performance requirements, safety requirements, free-text technical specification, plus natural-language input in the chosen language. Existing fields and upload options stay.
+
+### 4. Procurement Officer profile (local only)
+- Replaces the company identity in the sidebar/UI with an officer profile stored in the existing local workspace: name, organization, department, designation, official email, contact, location, preferred language, procurement categories, avatar (initials or uploaded image).
+- Pre-filled with clearly marked demo officer data; editable in Profile / Settings.
+- Language selector (12 Indian languages) in header and profile; the preference is passed to the analyzer so input can be in that language and the interpreted requirement is shown back in English.
+- "Ready for Procurement Portal Integration (GeM / GePNIC) — future API concept" card in Settings, display only.
+
+### 5. Saved Standards and Analysis History
+- Bookmark any recommended standard; Saved Standards page with search and filters (category, product, status, certification, industry).
+- Analysis History: every analysis kept locally per product, open past results, compare two versions (added / removed / changed standards), re-analyze.
+
+### 6. Dashboard and Tracker
+- "Procurement Intelligence Overview": products analyzed, tenders analyzed, standards recommended, normative/allied identified, certifications identified, pending actions, saved standards, recent analyses.
+- Tracker keeps current behaviour, renamed to procurement terms, and each item gains owner, due date, priority, verification and notes, with search and filters. Statuses: Pending, In Progress, Completed, Needs Verification.
+
+### 7. Navigation and visual touch-ups
+- Sidebar: Dashboard, My Products, Analyze Product, Tender Analysis, Saved Standards, Analysis History, Compliance Tracker, Profile.
+- Colour balance nudged to navy structure, saffron actions, white surfaces, India green status, subtle tricolour accents only. No layout redesign.
+
+## Not building
+Authentication, accounts, roles, real GeM/GePNIC, notification infrastructure, multi-tenant, billing, real-time collaboration, backend migration.
 
 ## Technical notes
-- Everything stays in the current TanStack Start app with the existing local workspace store; no framework or backend change.
-- The server-only Gemini integration, API-key isolation, source-URL validation and document extraction are preserved; schemas are extended with optional fields so existing saved analyses keep loading.
-- Demo data is clearly labelled as demo and kept in one dataset module so it can be swapped for real APIs later.
-- Existing routes (`/assessment`, `/analysis`, `/results`, `/summary`, `/tracker`, `/saved`, `/company`) keep working; new pages are added alongside them.
-- Current palette, typography, cards, spacing and animations are reused throughout.
+- AI analyzer schema extended with optional fields (standard number, version, amendments, status, relevance, triggers, related-standard groups, certifications); old saved results still load.
+- One demo dataset module holds sample standards, relationships, versions, certifications, tenders and products (PET bottle, electrical appliance, safety helmet, cement/steel), used to enrich or back up AI output and clearly labelled.
+- All data stays in the existing local storage workspace; server-only AI key handling and source-URL validation are unchanged.
