@@ -14,7 +14,7 @@ function MetaEditor({ k, m }: { k: string; m: TrackMeta }) {
     <div className="mt-2 grid gap-2 rounded-xl border border-border bg-surface p-3 sm:grid-cols-2 lg:grid-cols-5">
       <input className={cls} placeholder="Owner" maxLength={80} defaultValue={m.owner} onBlur={(e) => setTrackMeta(k, { owner: e.target.value })} />
       <input className={cls} type="date" defaultValue={m.due} onChange={(e) => setTrackMeta(k, { due: e.target.value })} aria-label="Due date" />
-      <select className={cls} value={m.priority ?? "Medium"} onChange={(e) => setTrackMeta(k, { priority: e.target.value as TrackMeta["priority"] })} aria-label="Priority">
+      <select className={cls} value={m.priority ?? "Medium"} onChange={(e) => setTrackMeta(k, { priority: e.target.value as "High" | "Medium" | "Low" })} aria-label="Priority">
         <option>High</option><option>Medium</option><option>Low</option>
       </select>
       <input className={cls} placeholder="Verification (e.g. lab report no.)" maxLength={120} defaultValue={m.verification} onBlur={(e) => setTrackMeta(k, { verification: e.target.value })} />
