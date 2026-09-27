@@ -30,6 +30,7 @@ type Group = (typeof GROUPS)[number];
 type Req = { id: number; group: Group; text: string };
 
 const RULES: [Group, RegExp][] = [
+  ["Product", /^(product|item|material)\s*:/i],
   ["Certification", /\b(bis|isi|licen[cs]e|certif|fssai|hallmark|crs|conform to is|is \d+)/i],
   ["Testing", /\b(test|tested|nabl|laborator|sample|inspection|assay)/i],
   ["Safety", /\b(safe|flame|insulat|impact|penetration|hazard|pathogen|tamper)/i],
