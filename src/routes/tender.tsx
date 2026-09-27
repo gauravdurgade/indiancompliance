@@ -1,0 +1,169 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { FileText, Loader2, Plus, Sparkles, Trash2, Upload } from "lucide-react";
+import { useState } from "react";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { clearLinkedProduct } from "@/lib/company/store";
+import { extractDocumentText, isImageFile, readImageDataUrl } from "@/lib/compliance/document";
+import { saveAssessment } from "@/lib/compliance/store";
+import { DEFAULT_ASSESSMENT } from "@/lib/compliance/types";
+import { analyzeProductImage } from "@/lib/compliance/vision.functions";
+import { SAMPLE_TENDERS } from "@/lib/standards/dataset";
+import { matchProfiles } from "@/lib/standards/engine";
+import { loadOfficer, recordTender } from "@/lib/standards/store";
+
+export const Route = createFileRoute("/tender")({
+  head: () => ({
+    meta: [
+      { title: "Tender Specification Analysis — PRAMAN" },
+      { name: "description", content: "Upload tender documents, extract procurement requirements and get applicable Indian Standards." },
+      { property: "og:title", content: "Tender Specification Analysis — PRAMAN" },
+      { property: "og:description", content: "Extract tender requirements and map them to Indian Standards." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: TenderPage,
+});
+
+const GROUPS = ["Product", "Technical", "Performance", "Safety", "Testing", "Certification", "Other"] as const;
+type Group = (typeof GROUPS)[number];
+type Req = { id: number; group: Group; text: string };
+
+const RULES: [Group, RegExp][] = [
+  ["Certification", /\b(bis|isi|licen[cs]e|certif|fssai|hallmark|crs|conform to is|is \d+)/i],
+  ["Testing", /\b(test|tested|nabl|laborator|sample|inspection|assay)/i],
+  ["Safety", /\b(safe|flame|insulat|impact|penetration|hazard|pathogen|tamper)/i],
+  ["Performance", /\b(strength|withstand|shelf life|setting time|efficien|capacity|performance|mpa|shall meet)/i],
+  ["Technical", /\b(material|weight|dimension|size|grade|colour|color|temperature|hdpe|pet|mm|kg|litre|ph|dissolved)/i],
+  ["Product", /\b(item|product|supply|nos|units|bottles|bags|mt\b)/i],
+];
+
+function classify(text: string): Req[] {
+  let id = 0;
+  return text
+    .split(/\n|(?<=\.)\s+(?=[A-Z])/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 6)
+    .slice(0, 40)
+    .map((s) => ({ id: id++, text: s, group: (RULES.find(([, r]) => r.test(s))?.[0] ?? "Other") as Group }));
+}
+
+function TenderPage() {
+  const navigate = useNavigate();
+  const [title, setTitle] = useState("");
+  const [reqs, setReqs] = useState<Req[]>([]);
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = (t: string, text: string, n: string) => { setTitle(t); setReqs(classify(text)); setNote(n); };
+
+  const onFile = async (file?: File) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      if (isImageFile(file)) {
+        const dataUrl = await readImageDataUrl(file);
+        const mime = /png/i.test(file.type) || /\.png$/i.test(file.name) ? "image/png" : "image/jpeg";
+        const info = await analyzeProductImage({ data: { base64: dataUrl.split(",")[1] ?? "", mime, name: file.name } });
+        const text = [
+          info.product && `Product: ${info.product}`,
+          info.material && `Material: ${info.material}`,
+          info.intendedUse && `Intended use: ${info.intendedUse}`,
+          info.quantity && `Quantity: ${info.quantity}`,
+          info.description,
+        ].filter(Boolean).join("\n");
+        load(file.name, text, "Requirements extracted from the image by AI — please review.");
+      } else if (/\.(docx?|rtf)$/i.test(file.name)) {
+        const s = SAMPLE_TENDERS[0]!;
+        load(file.name, s.text, "DEMO extraction: DOC/DOCX parsing is not enabled in this prototype, so sample tender requirements are shown.");
+      } else {
+        const doc = await extractDocumentText(file);
+        if (doc.extracted) load(file.name, doc.text, "Requirements extracted from your document — please review and edit.");
+        else load(file.name, SAMPLE_TENDERS[0]!.text, "DEMO extraction: text could not be read from this file, so sample requirements are shown.");
+      }
+    } catch {
+      setNote("Could not read this file. Try a sample tender or a TXT/CSV file.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const update = (id: number, patch: Partial<Req>) => setReqs((r) => r.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+
+  const analyze = () => {
+    const officer = loadOfficer();
+    const byGroup = (g: Group) => reqs.filter((r) => r.group === g).map((r) => r.text);
+    const all = reqs.map((r) => `[${r.group}] ${r.text}`).join("\n");
+    const product = byGroup("Product")[0] ?? title;
+    const base = { ...DEFAULT_ASSESSMENT, product: product.slice(0, 120), material: byGroup("Technical")[0]?.slice(0, 120) ?? "As per tender", intendedUse: "Government procurement", quantity: "As per tender" };
+    const industry = matchProfiles(base, all)[0]?.profile.industry ?? "General";
+    const lang = officer.language !== "English" ? `\nInput language: ${officer.language}. Interpret and respond in English.` : "";
+    saveAssessment({ ...base, industry, businessType: "Procurement (tender)", documentName: title, documentText: `TENDER REQUIREMENTS\n${all}${lang}`.slice(0, 8000) });
+    recordTender({ title, analyzedAt: new Date().toISOString(), requirements: reqs.length });
+    clearLinkedProduct();
+    void navigate({ to: "/analysis" });
+  };
+
+  return (
+    <DashboardLayout title="Tender Analysis" subtitle="Tender document → requirement extraction → Indian Standards">
+      <div className="grid gap-4 md:grid-cols-2">
+        <label className="elevated-card flex cursor-pointer flex-col items-center justify-center gap-2 border-dashed p-6 text-center hover:border-saffron/50">
+          {busy ? <Loader2 className="size-6 animate-spin text-saffron" /> : <Upload className="size-6 text-saffron" />}
+          <span className="font-semibold text-foreground">Upload tender / specification</span>
+          <span className="text-xs text-muted-foreground">PDF · DOC/DOCX · TXT · CSV · JPG/PNG</span>
+          <input type="file" className="hidden" accept=".pdf,.doc,.docx,.txt,.csv,.jpg,.jpeg,.png" onChange={(e) => void onFile(e.target.files?.[0])} />
+        </label>
+        <div className="elevated-card p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Or pick a sample tender (demo)</p>
+          <div className="mt-3 space-y-2">
+            {SAMPLE_TENDERS.map((t) => (
+              <button key={t.id} type="button" onClick={() => load(t.title, t.text, `DEMO sample tender — ${t.department}.`)} className="flex w-full items-start gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-left text-sm hover:border-brand/40">
+                <FileText className="mt-0.5 size-4 shrink-0 text-brand" />
+                <span className="font-medium text-foreground">{t.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {reqs.length > 0 && (
+        <section className="mt-6 space-y-4">
+          {note && <p className="rounded-xl border border-saffron/35 bg-saffron/10 px-4 py-2.5 text-sm text-foreground">{note}</p>}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-bold text-foreground">Extracted requirements — {title}</h2>
+            <button type="button" onClick={() => setReqs((r) => [...r, { id: Date.now(), group: "Other", text: "" }])} className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-accent">
+              <Plus className="size-4" /> Add requirement
+            </button>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {GROUPS.map((g) => {
+              const items = reqs.filter((r) => r.group === g);
+              if (!items.length) return null;
+              return (
+                <div key={g} className="elevated-card p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-brand">{g} ({items.length})</p>
+                  <div className="mt-2 space-y-2">
+                    {items.map((r) => (
+                      <div key={r.id} className="flex gap-2">
+                        <input value={r.text} maxLength={300} onChange={(e) => update(r.id, { text: e.target.value })} className="min-w-0 flex-1 rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm" />
+                        <select value={r.group} onChange={(e) => update(r.id, { group: e.target.value as Group })} className="rounded-lg border border-input bg-background px-1.5 text-xs" aria-label="Group">
+                          {GROUPS.map((x) => <option key={x}>{x}</option>)}
+                        </select>
+                        <button type="button" aria-label="Remove" onClick={() => setReqs((all) => all.filter((x) => x.id !== r.id))} className="rounded-lg p-1.5 text-muted-foreground hover:text-danger">
+                          <Trash2 className="size-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <button type="button" onClick={analyze} disabled={!reqs.some((r) => r.text.trim())} className="btn-primary-gradient inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold disabled:opacity-60">
+            <Sparkles className="size-4" /> Analyze Tender Requirements
+          </button>
+        </section>
+      )}
+    </DashboardLayout>
+  );
+}
