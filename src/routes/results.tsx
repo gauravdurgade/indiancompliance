@@ -10,9 +10,9 @@ import { DISCLAIMER } from "@/lib/compliance/types";
 export const Route = createFileRoute("/results")({
   head: () => ({
     meta: [
-      { title: "Your Compliance Roadmap — PRAMAN" },
+      { title: "PRAMAN — Procurement Standards Intelligence" },
       { name: "description", content: "Standards, testing, certification and approval requirements identified for your product." },
-      { property: "og:title", content: "Your Compliance Roadmap — PRAMAN" },
+      { property: "og:title", content: "PRAMAN — Procurement Standards Intelligence" },
       { property: "og:description", content: "Standards, testing, certification and approval requirements identified for your product." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

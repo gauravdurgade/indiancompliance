@@ -112,8 +112,25 @@ function TenderPage() {
           {busy ? <Loader2 className="size-6 animate-spin text-saffron" /> : <Upload className="size-6 text-saffron" />}
           <span className="font-semibold text-foreground">Upload tender / specification</span>
           <span className="text-xs text-muted-foreground">PDF · DOC/DOCX · TXT · CSV · JPG/PNG</span>
-          <input type="file" className="hidden" accept=".pdf,.doc,.docx,.txt,.csv,.jpg,.jpeg,.png" onChange={(e) => void onFile(e.target.files?.[0])} />
+          <input type="file" className="hidden" accept=".pdf,.doc,.docx,.txt,.csv,.jpg,.jpeg,.png" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+          <span className="mt-2 flex items-center gap-2 text-xs text-foreground" onClick={(e) => e.preventDefault()}>
+            Input Language:
+            <select aria-label="Input language" value={lang} onChange={(e) => setLang(e.target.value as "English" | "Hindi")} className="rounded-lg border border-input bg-background px-2 py-1 text-xs">
+              <option>English</option>
+              <option>Hindi</option>
+            </select>
+          </span>
         </label>
+        {failed && (
+          <div role="alert" className="md:col-span-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <p className="font-semibold">Unable to extract text from this document.</p>
+            <p className="mt-0.5 text-xs">{failed} — try a text-based PDF, TXT or CSV, or use a demo sample.</p>
+            <div className="mt-2 flex gap-2">
+              <button type="button" onClick={() => setFailed(null)} className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground">Retry</button>
+              <button type="button" onClick={() => { const s = SAMPLE_TENDERS[0]!; setFailed(null); load(s.title, s.text, `DEMO sample tender — ${s.department}.`); }} className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground">Use demo sample</button>
+            </div>
+          </div>
+        )}
         <div className="elevated-card p-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Or pick a sample tender (demo)</p>
           <div className="mt-3 space-y-2">

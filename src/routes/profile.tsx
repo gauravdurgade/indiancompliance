@@ -105,10 +105,10 @@ function ProfilePage() {
           </div>
           <div className="elevated-card border-dashed p-5">
             <h3 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-foreground">
-              <PlugZap className="size-4 text-india-green" /> Ready for Procurement Portal Integration
+              <PlugZap className="size-4 text-india-green" /> Future Portal Integration
             </h3>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              Future API concept: push recommended standards into GeM / GePNIC tender specifications. Not connected in this prototype.
+              Future API concept only — idea to push recommended standards into GeM / GePNIC tender specifications. Not connected in this prototype.
             </p>
             <div className="mt-3 flex gap-2">
               {["GeM", "GePNIC", "REST API"].map((x) => (

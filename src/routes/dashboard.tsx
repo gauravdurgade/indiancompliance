@@ -26,7 +26,7 @@ export const Route = createFileRoute("/dashboard")({
       {
         name: "description",
         content:
-          "Track compliance health, requirement progress and estimated costs across every product in your company.",
+          "Track compliance health, requirement progress and estimated costs across every procured product.",
       },
       { property: "og:title", content: "Compliance Dashboard — PRAMAN" },
       {
@@ -85,7 +85,7 @@ function DashboardPage() {
 
   return (
     <DashboardLayout
-      title={company ? company.name : "Dashboard"}
+      title="PRAMAN Procurement Workspace"
       subtitle={
         company
           ? [industriesOf(company).join(", "), [company.city, company.state].filter(Boolean).join(", ")]
@@ -113,7 +113,7 @@ function DashboardPage() {
       <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
         <section className="card-shadow panel-tint flex flex-col items-center rounded-2xl border border-border bg-card p-6 text-center">
           <ProgressRing value={t.overall} />
-          <p className="mt-5 text-sm font-semibold text-foreground">Company compliance health</p>
+          <p className="mt-5 text-sm font-semibold text-foreground">Procurement compliance overview</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Based on {t.requirements} tracked requirements across {t.products} product
             {t.products === 1 ? "" : "s"}.
