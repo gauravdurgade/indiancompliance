@@ -14,9 +14,13 @@ import { Route as AnalysisRouteImport } from './routes/analysis'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as CompanyRouteImport } from './routes/company'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as HistoryRouteImport } from './routes/history'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResultsRouteImport } from './routes/results'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as SavedStandardsRouteImport } from './routes/saved-standards'
 import { Route as SummaryRouteImport } from './routes/summary'
+import { Route as TenderRouteImport } from './routes/tender'
 import { Route as TrackerRouteImport } from './routes/tracker'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsProductIdRouteImport } from './routes/products.$productId'
@@ -46,6 +50,16 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResultsRoute = ResultsRouteImport.update({
   id: '/results',
   path: '/results',
@@ -56,9 +70,19 @@ const SavedRoute = SavedRouteImport.update({
   path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SavedStandardsRoute = SavedStandardsRouteImport.update({
+  id: '/saved-standards',
+  path: '/saved-standards',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SummaryRoute = SummaryRouteImport.update({
   id: '/summary',
   path: '/summary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TenderRoute = TenderRouteImport.update({
+  id: '/tender',
+  path: '/tender',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrackerRoute = TrackerRouteImport.update({
@@ -83,9 +107,13 @@ export interface FileRoutesByFullPath {
   '/assessment': typeof AssessmentRoute
   '/company': typeof CompanyRoute
   '/dashboard': typeof DashboardRoute
+  '/history': typeof HistoryRoute
+  '/profile': typeof ProfileRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
+  '/saved-standards': typeof SavedStandardsRoute
   '/summary': typeof SummaryRoute
+  '/tender': typeof TenderRoute
   '/tracker': typeof TrackerRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products/': typeof ProductsIndexRoute
@@ -96,9 +124,13 @@ export interface FileRoutesByTo {
   '/assessment': typeof AssessmentRoute
   '/company': typeof CompanyRoute
   '/dashboard': typeof DashboardRoute
+  '/history': typeof HistoryRoute
+  '/profile': typeof ProfileRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
+  '/saved-standards': typeof SavedStandardsRoute
   '/summary': typeof SummaryRoute
+  '/tender': typeof TenderRoute
   '/tracker': typeof TrackerRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products': typeof ProductsIndexRoute
@@ -110,9 +142,13 @@ export interface FileRoutesById {
   '/assessment': typeof AssessmentRoute
   '/company': typeof CompanyRoute
   '/dashboard': typeof DashboardRoute
+  '/history': typeof HistoryRoute
+  '/profile': typeof ProfileRoute
   '/results': typeof ResultsRoute
   '/saved': typeof SavedRoute
+  '/saved-standards': typeof SavedStandardsRoute
   '/summary': typeof SummaryRoute
+  '/tender': typeof TenderRoute
   '/tracker': typeof TrackerRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products/': typeof ProductsIndexRoute
@@ -125,9 +161,13 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/company'
     | '/dashboard'
+    | '/history'
+    | '/profile'
     | '/results'
     | '/saved'
+    | '/saved-standards'
     | '/summary'
+    | '/tender'
     | '/tracker'
     | '/products/$productId'
     | '/products/'
@@ -138,9 +178,13 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/company'
     | '/dashboard'
+    | '/history'
+    | '/profile'
     | '/results'
     | '/saved'
+    | '/saved-standards'
     | '/summary'
+    | '/tender'
     | '/tracker'
     | '/products/$productId'
     | '/products'
@@ -151,9 +195,13 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/company'
     | '/dashboard'
+    | '/history'
+    | '/profile'
     | '/results'
     | '/saved'
+    | '/saved-standards'
     | '/summary'
+    | '/tender'
     | '/tracker'
     | '/products/$productId'
     | '/products/'
@@ -165,9 +213,13 @@ export interface RootRouteChildren {
   AssessmentRoute: typeof AssessmentRoute
   CompanyRoute: typeof CompanyRoute
   DashboardRoute: typeof DashboardRoute
+  HistoryRoute: typeof HistoryRoute
+  ProfileRoute: typeof ProfileRoute
   ResultsRoute: typeof ResultsRoute
   SavedRoute: typeof SavedRoute
+  SavedStandardsRoute: typeof SavedStandardsRoute
   SummaryRoute: typeof SummaryRoute
+  TenderRoute: typeof TenderRoute
   TrackerRoute: typeof TrackerRoute
   ProductsProductIdRoute: typeof ProductsProductIdRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
@@ -210,6 +262,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/results': {
       id: '/results'
       path: '/results'
@@ -224,11 +290,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/saved-standards': {
+      id: '/saved-standards'
+      path: '/saved-standards'
+      fullPath: '/saved-standards'
+      preLoaderRoute: typeof SavedStandardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/summary': {
       id: '/summary'
       path: '/summary'
       fullPath: '/summary'
       preLoaderRoute: typeof SummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tender': {
+      id: '/tender'
+      path: '/tender'
+      fullPath: '/tender'
+      preLoaderRoute: typeof TenderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tracker': {
@@ -261,9 +341,13 @@ const rootRouteChildren: RootRouteChildren = {
   AssessmentRoute: AssessmentRoute,
   CompanyRoute: CompanyRoute,
   DashboardRoute: DashboardRoute,
+  HistoryRoute: HistoryRoute,
+  ProfileRoute: ProfileRoute,
   ResultsRoute: ResultsRoute,
   SavedRoute: SavedRoute,
+  SavedStandardsRoute: SavedStandardsRoute,
   SummaryRoute: SummaryRoute,
+  TenderRoute: TenderRoute,
   TrackerRoute: TrackerRoute,
   ProductsProductIdRoute: ProductsProductIdRoute,
   ProductsIndexRoute: ProductsIndexRoute,

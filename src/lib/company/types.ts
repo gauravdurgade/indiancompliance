@@ -49,6 +49,9 @@ export type Product = {
   createdAt: string;
   /** Latest saved AI analysis for this product, if any. */
   analysis?: AnalysisResult;
+  /** Earlier analyses (oldest first), kept for version comparison. */
+  history?: AnalysisResult[];
+  updatedAt?: string;
   /** Manual compliance tracking, keyed by requirement id. */
   tracking?: Record<string, TrackStatus>;
 };

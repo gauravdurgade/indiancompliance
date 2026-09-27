@@ -12,6 +12,7 @@ import {
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { ProgressBar, ProgressRing } from "@/components/dashboard/ProgressRing";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { ProcurementOverview } from "@/components/dashboard/ProcurementOverview";
 import { HealthBadge } from "@/components/dashboard/TrackBadge";
 import { companyTotals, productMetrics, recommendations, seedDemoWorkspace } from "@/lib/company/store";
 import { industriesOf } from "@/lib/company/types";
@@ -102,6 +103,7 @@ function DashboardPage() {
         </Link>
       }
     >
+      <ProcurementOverview products={products} />
       {company?.isDemo && (
         <p className="mb-5 rounded-xl border border-violet/30 bg-violet/10 px-4 py-3 text-sm font-medium text-violet">
           Demo workspace — sample company and products loaded for demonstration.

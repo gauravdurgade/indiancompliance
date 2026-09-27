@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { RequirementRow } from "@/components/dashboard/RequirementRow";
+import { StandardsIntelligence } from "@/components/standards/StandardsIntelligence";
 import { ComplianceRoadmap } from "@/components/report/ComplianceRoadmap";
 import { CostSummary, categoryAccent, categoryIcon } from "@/components/report/CostSummary";
 import type { TrackStatus } from "@/lib/company/types";
@@ -127,6 +128,8 @@ export function ComplianceReport({
           </div>
         </div>
       </section>
+
+      <StandardsIntelligence result={result} />
 
       {/* Category navigation */}
       <div className="no-print -mx-1 overflow-x-auto pb-1">

@@ -1,25 +1,32 @@
 import { Link } from "@tanstack/react-router";
 import {
-  BarChart3,
+  Bookmark,
   Building2,
+  FileSearch,
+  History,
   LayoutDashboard,
   ListChecks,
   Menu,
   Package,
   Sparkles,
+  UserRound,
   X,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { CompassMark } from "@/components/Logo";
-import { useWorkspace } from "@/lib/company/useWorkspace";
+import { DEMO_OFFICER, loadOfficer } from "@/lib/standards/store";
+import { usePraman } from "@/lib/standards/usePraman";
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/company", label: "My Company", icon: Building2 },
-  { to: "/products", label: "Products", icon: Package },
+  { to: "/products", label: "My Products", icon: Package },
   { to: "/assessment", label: "Analyze Product", icon: Sparkles },
+  { to: "/tender", label: "Tender Analysis", icon: FileSearch },
+  { to: "/saved-standards", label: "Saved Standards", icon: Bookmark },
+  { to: "/history", label: "Analysis History", icon: History },
   { to: "/tracker", label: "Compliance Tracker", icon: ListChecks },
-  { to: "/saved", label: "Saved Analyses", icon: BarChart3 },
+  { to: "/company", label: "Organisation", icon: Building2 },
+  { to: "/profile", label: "Profile & Settings", icon: UserRound },
 ] as const;
 
 export function DashboardLayout({
@@ -34,8 +41,7 @@ export function DashboardLayout({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const { workspace } = useWorkspace();
-  const company = workspace.company;
+  const officer = usePraman(loadOfficer, DEMO_OFFICER);
 
   const sidebar = (
     <div className="sidebar-gradient flex h-full flex-col text-sidebar-foreground">
@@ -44,12 +50,12 @@ export function DashboardLayout({
         <span className="flex flex-col leading-none">
           <span className="font-display text-[15px] font-semibold">PRAMAN</span>
           <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-sidebar-muted">
-            Compliance Intelligence
+            Procurement Standards Intelligence
           </span>
         </span>
       </Link>
 
-      <nav className="flex-1 space-y-1 px-3 py-2">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
         {nav.map((item) => (
           <Link
             key={item.to}
@@ -67,29 +73,22 @@ export function DashboardLayout({
         ))}
       </nav>
 
-      <div className="border-t border-white/10 p-4">
-        {company ? (
-          <div className="flex items-center gap-3">
-            <span className="brand-gradient flex size-9 shrink-0 items-center justify-center rounded-lg font-display text-sm font-bold text-brand-foreground">
-              {company.name.slice(0, 1).toUpperCase()}
+      <Link to="/profile" onClick={() => setOpen(false)} className="block border-t border-white/10 p-4 hover:bg-white/5">
+        <div className="flex items-center gap-3">
+          {officer.avatar ? (
+            <img src={officer.avatar} alt="" className="size-9 shrink-0 rounded-lg object-cover" />
+          ) : (
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-saffron font-display text-sm font-bold text-saffron-soft">
+              {officer.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
             </span>
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-semibold">{company.name}</span>
-              <span className="block truncate text-xs text-sidebar-muted">
-                {company.city}, {company.state}
-              </span>
-            </span>
-          </div>
-        ) : (
-          <Link
-            to="/company"
-            onClick={() => setOpen(false)}
-            className="block rounded-lg bg-white/10 px-3 py-2.5 text-center text-sm font-semibold transition-colors hover:bg-white/15"
-          >
-            Create Company Profile
-          </Link>
-        )}
-      </div>
+          )}
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">{officer.name}</span>
+            <span className="block truncate text-xs text-sidebar-muted">{officer.designation}</span>
+            {officer.isDemo && <span className="text-[9px] font-bold uppercase tracking-wider text-saffron">Demo officer</span>}
+          </span>
+        </div>
+      </Link>
     </div>
   );
 

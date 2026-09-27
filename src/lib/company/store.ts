@@ -117,7 +117,8 @@ export function attachAnalysis(productId: string, analysis: AnalysisResult) {
               ? "Needs Verification"
               : "Pending");
       }
-      return { ...p, analysis, tracking };
+      const history = [...(p.history ?? []), ...(p.analysis ? [p.analysis] : [])].slice(-10);
+      return { ...p, analysis, tracking, history, updatedAt: new Date().toISOString() };
     }),
   });
 }
