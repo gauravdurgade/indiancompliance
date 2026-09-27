@@ -20,6 +20,7 @@ import { Route as ResultsRouteImport } from './routes/results'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SavedStandardsRouteImport } from './routes/saved-standards'
 import { Route as SummaryRouteImport } from './routes/summary'
+import { Route as TenderRouteImport } from './routes/tender'
 import { Route as TrackerRouteImport } from './routes/tracker'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsProductIdRouteImport } from './routes/products.$productId'
@@ -79,6 +80,11 @@ const SummaryRoute = SummaryRouteImport.update({
   path: '/summary',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TenderRoute = TenderRouteImport.update({
+  id: '/tender',
+  path: '/tender',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrackerRoute = TrackerRouteImport.update({
   id: '/tracker',
   path: '/tracker',
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/saved': typeof SavedRoute
   '/saved-standards': typeof SavedStandardsRoute
   '/summary': typeof SummaryRoute
+  '/tender': typeof TenderRoute
   '/tracker': typeof TrackerRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products/': typeof ProductsIndexRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/saved': typeof SavedRoute
   '/saved-standards': typeof SavedStandardsRoute
   '/summary': typeof SummaryRoute
+  '/tender': typeof TenderRoute
   '/tracker': typeof TrackerRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products': typeof ProductsIndexRoute
@@ -140,6 +148,7 @@ export interface FileRoutesById {
   '/saved': typeof SavedRoute
   '/saved-standards': typeof SavedStandardsRoute
   '/summary': typeof SummaryRoute
+  '/tender': typeof TenderRoute
   '/tracker': typeof TrackerRoute
   '/products/$productId': typeof ProductsProductIdRoute
   '/products/': typeof ProductsIndexRoute
@@ -158,6 +167,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/saved-standards'
     | '/summary'
+    | '/tender'
     | '/tracker'
     | '/products/$productId'
     | '/products/'
@@ -174,6 +184,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/saved-standards'
     | '/summary'
+    | '/tender'
     | '/tracker'
     | '/products/$productId'
     | '/products'
@@ -190,6 +201,7 @@ export interface FileRouteTypes {
     | '/saved'
     | '/saved-standards'
     | '/summary'
+    | '/tender'
     | '/tracker'
     | '/products/$productId'
     | '/products/'
@@ -207,6 +219,7 @@ export interface RootRouteChildren {
   SavedRoute: typeof SavedRoute
   SavedStandardsRoute: typeof SavedStandardsRoute
   SummaryRoute: typeof SummaryRoute
+  TenderRoute: typeof TenderRoute
   TrackerRoute: typeof TrackerRoute
   ProductsProductIdRoute: typeof ProductsProductIdRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SummaryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tender': {
+      id: '/tender'
+      path: '/tender'
+      fullPath: '/tender'
+      preLoaderRoute: typeof TenderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tracker': {
       id: '/tracker'
       path: '/tracker'
@@ -327,6 +347,7 @@ const rootRouteChildren: RootRouteChildren = {
   SavedRoute: SavedRoute,
   SavedStandardsRoute: SavedStandardsRoute,
   SummaryRoute: SummaryRoute,
+  TenderRoute: TenderRoute,
   TrackerRoute: TrackerRoute,
   ProductsProductIdRoute: ProductsProductIdRoute,
   ProductsIndexRoute: ProductsIndexRoute,

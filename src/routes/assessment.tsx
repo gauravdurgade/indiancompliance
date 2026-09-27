@@ -6,6 +6,17 @@ import { extractDocumentText, isImageFile, readImageDataUrl } from "@/lib/compli
 import { analyzeProductImage } from "@/lib/compliance/vision.functions";
 import { loadAssessment, saveAssessment } from "@/lib/compliance/store";
 import type { Assessment } from "@/lib/compliance/types";
+import { loadOfficer } from "@/lib/standards/store";
+
+type SpecKey = "category" | "dimensions" | "capacity" | "operating" | "performance" | "safety";
+const SPEC_FIELDS: [SpecKey, string][] = [
+  ["category", "Product category"],
+  ["dimensions", "Dimensions"],
+  ["capacity", "Capacity"],
+  ["operating", "Operating conditions"],
+  ["performance", "Performance requirements"],
+  ["safety", "Safety requirements"],
+];
 
 export const Route = createFileRoute("/assessment")({
   head: () => ({
@@ -108,6 +119,9 @@ const inputClass =
 
 function AssessmentPage() {
   const navigate = useNavigate();
+  const [spec, setSpec] = useState<Record<SpecKey | "free", string>>({
+    category: "", dimensions: "", capacity: "", operating: "", performance: "", safety: "", free: "",
+  });
   const [form, setForm] = useState<Assessment>(() => loadAssessment());
   const [docStatus, setDocStatus] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -202,7 +216,16 @@ function AssessmentPage() {
     e.preventDefault();
     if (submitting) return;
     setSubmitting(true);
-    saveAssessment(form);
+    const lines = SPEC_FIELDS.filter(([k]) => spec[k].trim()).map(([k, l]) => `${l}: ${spec[k].trim()}`);
+    if (spec.free.trim()) lines.push(`Requirement: ${spec.free.trim()}`);
+    const lang = loadOfficer().language;
+    if (lines.length && lang !== "English") lines.push(`Input language: ${lang}. Interpret and respond in English.`);
+    const specText = lines.length ? `TECHNICAL SPECIFICATION\n${lines.join("\n")}` : "";
+    saveAssessment(
+      specText
+        ? { ...form, documentText: [specText, form.documentText].filter(Boolean).join("\n\n").slice(0, 8000) }
+        : form,
+    );
     void navigate({ to: "/analysis" });
   };
 
@@ -386,6 +409,37 @@ function AssessmentPage() {
                 </div>
               )}
             </div>
+          </section>
+
+          <section className="elevated-card p-5 sm:p-6">
+            <h2 className="font-display text-base font-semibold text-foreground">Technical specifications</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Optional. Structured fields and free-text requirements — you can write in your preferred Indian language.
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {SPEC_FIELDS.map(([k, label]) => (
+                <label key={k} className="block text-sm">
+                  <span className="font-medium text-foreground">{label}</span>
+                  <input
+                    value={spec[k]}
+                    maxLength={200}
+                    onChange={(e) => setSpec({ ...spec, [k]: e.target.value })}
+                    className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                  />
+                </label>
+              ))}
+            </div>
+            <label className="mt-3 block text-sm">
+              <span className="font-medium text-foreground">Free-text technical specification / procurement requirement</span>
+              <textarea
+                value={spec.free}
+                maxLength={2000}
+                rows={3}
+                onChange={(e) => setSpec({ ...spec, free: e.target.value })}
+                placeholder="e.g. Industrial electrical safety helmet for construction workers, must resist impact…"
+                className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+              />
+            </label>
           </section>
 
           <div className="flex flex-col-reverse items-stretch justify-between gap-3 pt-2 sm:flex-row sm:items-center">
