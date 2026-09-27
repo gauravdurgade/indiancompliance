@@ -24,8 +24,8 @@ export function matchProfiles(a: Assessment, extra = ""): MatchedProfile[] {
   const text = haystack(a, extra);
   const out: MatchedProfile[] = [];
   for (const profile of STANDARD_PROFILES) {
-    const triggers = profile.keywords.filter((k) => text.includes(k));
-    if (a.industry?.toLowerCase().includes(profile.industry.toLowerCase())) triggers.push(profile.industry);
+    const triggers = profile.keywords.filter((k) => new RegExp(`\\b${k}\\b`).test(text));
+    if (triggers.length && a.industry?.toLowerCase().includes(profile.industry.toLowerCase())) triggers.push(profile.industry);
     if (!triggers.length) continue;
     const score = Math.min(99, 55 + triggers.length * 12);
     out.push({ profile, triggers: [...new Set(triggers)], score });
