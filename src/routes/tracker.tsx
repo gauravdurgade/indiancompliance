@@ -5,6 +5,23 @@ import { RequirementRow } from "@/components/dashboard/RequirementRow";
 import { companyTotals, setRequirementStatus } from "@/lib/company/store";
 import { TRACK_STATUSES, type TrackStatus } from "@/lib/company/types";
 import { useWorkspace } from "@/lib/company/useWorkspace";
+import { loadTrackMeta, setTrackMeta, type TrackMeta } from "@/lib/standards/store";
+import { usePraman } from "@/lib/standards/usePraman";
+
+function MetaEditor({ k, m }: { k: string; m: TrackMeta }) {
+  const cls = "rounded-lg border border-input bg-background px-2 py-1.5 text-xs";
+  return (
+    <div className="mt-2 grid gap-2 rounded-xl border border-border bg-surface p-3 sm:grid-cols-2 lg:grid-cols-5">
+      <input className={cls} placeholder="Owner" maxLength={80} defaultValue={m.owner} onBlur={(e) => setTrackMeta(k, { owner: e.target.value })} />
+      <input className={cls} type="date" defaultValue={m.due} onChange={(e) => setTrackMeta(k, { due: e.target.value })} aria-label="Due date" />
+      <select className={cls} value={m.priority ?? "Medium"} onChange={(e) => setTrackMeta(k, { priority: e.target.value as TrackMeta["priority"] })} aria-label="Priority">
+        <option>High</option><option>Medium</option><option>Low</option>
+      </select>
+      <input className={cls} placeholder="Verification (e.g. lab report no.)" maxLength={120} defaultValue={m.verification} onBlur={(e) => setTrackMeta(k, { verification: e.target.value })} />
+      <input className={cls} placeholder="Notes" maxLength={300} defaultValue={m.notes} onBlur={(e) => setTrackMeta(k, { notes: e.target.value })} />
+    </div>
+  );
+}
 
 export const Route = createFileRoute("/tracker")({
   head: () => ({
@@ -29,6 +46,8 @@ export const Route = createFileRoute("/tracker")({
 function TrackerPage() {
   const { workspace } = useWorkspace();
   const [filter, setFilter] = useState<TrackStatus | "All">("All");
+  const [q, setQ] = useState("");
+  const meta = usePraman(loadTrackMeta, {});
   const totals = companyTotals(workspace.products);
 
   const rows = workspace.products.flatMap((p) =>
@@ -38,7 +57,9 @@ function TrackerPage() {
       status: p.tracking?.[r.id] ?? ("Pending" as TrackStatus),
     })),
   );
-  const shown = filter === "All" ? rows : rows.filter((row) => row.status === filter);
+  const shown = (filter === "All" ? rows : rows.filter((row) => row.status === filter)).filter(
+    (row) => !q || `${row.product.name} ${row.requirement.name} ${row.requirement.category}`.toLowerCase().includes(q.toLowerCase()),
+  );
 
   return (
     <DashboardLayout
@@ -46,6 +67,7 @@ function TrackerPage() {
       subtitle={`${totals.completed} of ${totals.requirements} requirements complete across ${totals.products} products`}
     >
       <div className="no-print mb-5 flex flex-wrap gap-2">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search requirement, product or category" className="min-w-56 flex-1 rounded-full border border-input bg-card px-4 py-1.5 text-sm" />
         {(["All", ...TRACK_STATUSES] as const).map((s) => (
           <button
             key={s}
@@ -80,13 +102,15 @@ function TrackerPage() {
           {shown.map(({ product, requirement, status }) => (
             <div key={`${product.id}-${requirement.id}`}>
               <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                {product.name}
+                {product.name} · {requirement.category}
+                {meta[`${product.id}:${requirement.id}`]?.priority === "High" && <span className="ml-2 rounded-full bg-danger px-2 py-0.5 text-[10px] text-danger-foreground">High priority</span>}
               </p>
               <RequirementRow
                 requirement={requirement}
                 track={status}
                 onTrackChange={(s) => setRequirementStatus(product.id, requirement.id, s)}
               />
+              <MetaEditor k={`${product.id}:${requirement.id}`} m={meta[`${product.id}:${requirement.id}`] ?? {}} />
             </div>
           ))}
           {shown.length === 0 && (
