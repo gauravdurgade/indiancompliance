@@ -31,20 +31,20 @@ type Req = { id: number; group: Group; text: string };
 
 const RULES: [Group, RegExp][] = [
   ["Product", /^(product|item|material)\s*:/i],
-  ["Certification", /\b(bis|isi|licen[cs]e|certif|fssai|hallmark|crs|conform to is|is \d+)/i],
-  ["Testing", /\b(test|tested|nabl|laborator|sample|inspection|assay)/i],
-  ["Safety", /\b(safe|flame|insulat|impact|penetration|hazard|pathogen|tamper)/i],
-  ["Performance", /\b(strength|withstand|shelf life|setting time|efficien|capacity|performance|mpa|shall meet)/i],
-  ["Technical", /\b(material|weight|dimension|size|grade|colour|color|temperature|hdpe|pet|mm|kg|litre|ph|dissolved)/i],
-  ["Product", /\b(item|product|supply|nos|units|bottles|bags|mt\b)/i],
+  ["Certification", /\b(bis|isi|licen[cs]e|certif|fssai|hallmark|crs|conform to is|is \d+)|प्रमाण|लाइसेंस|बीआईएस/i],
+  ["Testing", /\b(test|tested|nabl|laborator|sample|inspection|assay)|परीक्षण|जांच|जाँच/i],
+  ["Safety", /\b(safe|flame|insulat|impact|penetration|hazard|pathogen|tamper)|सुरक्षा|सुरक्षित/i],
+  ["Performance", /\b(strength|withstand|shelf life|setting time|efficien|capacity|performance|mpa|shall meet|lumen|life\b|hours)|क्षमता|प्रदर्शन|दक्षता/i],
+  ["Technical", /\b(material|weight|dimension|size|grade|colour|color|temperature|hdpe|pet|mm|kg|litre|ph|dissolved|\d+\s*(w|v|k|hz)\b|base|b22|e27|voltage|watt)|वाट|तापमान|वोल्ट|बेस|आकार/i],
+  ["Product", /\b(item|product|supply|nos|units|bottles|bags|mt\b|bulb|led|lamp|helmet)|बल्ब|उत्पाद|चाहिए/i],
 ];
 
 function classify(text: string): Req[] {
   let id = 0;
   return text
-    .split(/\n|(?<=\.)\s+(?=[A-Z])/)
+    .split(/\n|(?<=[.।])\s+(?=\S)/)
     .map((s) => s.trim())
-    .filter((s) => s.length > 6)
+    .filter((s) => s.length >= 2)
     .slice(0, 40)
     .map((s) => ({ id: id++, text: s, group: (RULES.find(([, r]) => r.test(s))?.[0] ?? "Other") as Group }));
 }
@@ -55,6 +55,8 @@ function TenderPage() {
   const [reqs, setReqs] = useState<Req[]>([]);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [lang, setLang] = useState<"English" | "Hindi">(() => (loadOfficer().language === "Hindi" ? "Hindi" : "English"));
 
   const load = (t: string, text: string, n: string) => { setTitle(t); setReqs(classify(text)); setNote(n); };
 
@@ -75,15 +77,14 @@ function TenderPage() {
         ].filter(Boolean).join("\n");
         load(file.name, text, "Requirements extracted from the image by AI — please review.");
       } else if (/\.(docx?|rtf)$/i.test(file.name)) {
-        const s = SAMPLE_TENDERS[0]!;
-        load(file.name, s.text, "DEMO extraction: DOC/DOCX parsing is not enabled in this prototype, so sample tender requirements are shown.");
+        setFailed(file.name);
       } else {
         const doc = await extractDocumentText(file);
-        if (doc.extracted) load(file.name, doc.text, "Requirements extracted from your document — please review and edit.");
-        else load(file.name, SAMPLE_TENDERS[0]!.text, "DEMO extraction: text could not be read from this file, so sample requirements are shown.");
+        if (doc.extracted) { setFailed(null); load(file.name, doc.text, "Requirements extracted from your document — please review and edit."); }
+        else setFailed(file.name);
       }
     } catch {
-      setNote("Could not read this file. Try a sample tender or a TXT/CSV file.");
+      setFailed(file.name);
     } finally {
       setBusy(false);
     }
@@ -92,13 +93,12 @@ function TenderPage() {
   const update = (id: number, patch: Partial<Req>) => setReqs((r) => r.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 
   const analyze = () => {
-    const officer = loadOfficer();
     const byGroup = (g: Group) => reqs.filter((r) => r.group === g).map((r) => r.text);
     const all = reqs.map((r) => `[${r.group}] ${r.text}`).join("\n");
     const product = byGroup("Product")[0] ?? title;
     const base = { ...DEFAULT_ASSESSMENT, product: product.slice(0, 120), material: byGroup("Technical")[0]?.slice(0, 120) ?? "As per tender", intendedUse: "Government procurement", quantity: "As per tender" };
     const industry = matchProfiles(base, all)[0]?.profile.industry ?? "General";
-    const lang = officer.language !== "English" ? `\nInput language: ${officer.language}. Interpret and respond in English.` : "";
+    const langNote = lang === "Hindi" ? `\nInput language: Hindi. Understand the Hindi text semantically as procurement requirements and respond entirely in English.` : "";
     saveAssessment({ ...base, industry, businessType: "Procurement (tender)", documentName: title, documentText: `TENDER REQUIREMENTS\n${all}${lang}`.slice(0, 8000) });
     recordTender({ title, analyzedAt: new Date().toISOString(), requirements: reqs.length });
     clearLinkedProduct();
