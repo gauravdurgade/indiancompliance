@@ -96,7 +96,7 @@ function TenderPage() {
     const byGroup = (g: Group) => reqs.filter((r) => r.group === g).map((r) => r.text);
     const all = reqs.map((r) => `[${r.group}] ${r.text}`).join("\n");
     const product = byGroup("Product")[0] ?? title;
-    const base = { ...DEFAULT_ASSESSMENT, product: product.slice(0, 120), material: byGroup("Technical")[0]?.slice(0, 120) ?? "As per tender", intendedUse: "Government procurement", quantity: "As per tender" };
+    const base = { ...DEFAULT_ASSESSMENT, industry: "", businessType: "", product: product.slice(0, 120), material: byGroup("Technical")[0]?.slice(0, 120) ?? "As per tender", intendedUse: "Government procurement", quantity: "As per tender" };
     const industry = matchProfiles(base, all)[0]?.profile.industry ?? "General";
     const langNote = lang === "Hindi" ? `\nInput language: Hindi. Understand the Hindi text semantically as procurement requirements and respond entirely in English.` : "";
     saveAssessment({ ...base, industry, businessType: "Procurement (tender)", documentName: title, documentText: `TENDER REQUIREMENTS\n${all}${langNote}`.slice(0, 8000) });
