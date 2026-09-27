@@ -8,7 +8,8 @@ const navItems = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/products", label: "My Products" },
   { to: "/assessment", label: "Analyze Product" },
-  { to: "/tracker", label: "Tracker" },
+  { to: "/tender", label: "Tender Analysis" },
+  { to: "/saved-standards", label: "Saved Standards" },
 ] as const;
 
 export function AppHeader() {
